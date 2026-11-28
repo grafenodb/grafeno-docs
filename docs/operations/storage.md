@@ -58,7 +58,7 @@ The image runs any `grafeno` command, so a stopped container's volume migrates w
 
 ```bash
 docker stop grafeno
-docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.0 \
+docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.1 \
   storage apply --config /data/grafeno.toml --encoding compressed \
   --reindex-existing --fulltext postings --vector-links numbers --verify --compact
 docker start grafeno
@@ -94,7 +94,7 @@ Restoring the copy that `apply` made also goes back, losing what was written aft
 
 ## In a cluster
 
-A member that falls behind receives a snapshot of a peer's file, which an earlier release refuses once it holds a new format. Upgrade every member to 0.6.0 first with the new formats off:
+A member that falls behind receives a snapshot of a peer's file, which an earlier release refuses once it holds a new format. Upgrade every member to 0.6.0 or later first with the new formats off:
 
 ```toml
 [storage]

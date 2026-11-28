@@ -58,7 +58,7 @@ La imagen ejecuta cualquier comando de `grafeno`, así que el volumen de un cont
 
 ```bash
 docker stop grafeno
-docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.0 \
+docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.1 \
   storage apply --config /data/grafeno.toml --encoding compressed \
   --reindex-existing --fulltext postings --vector-links numbers --verify --compact
 docker start grafeno
@@ -94,7 +94,7 @@ Restaurar la copia que hizo `apply` también vuelve atrás, perdiendo lo escrito
 
 ## En un clúster
 
-Un miembro que se queda atrás recibe una instantánea del archivo de otro, que una versión anterior rechaza en cuanto tiene un formato nuevo. Primero pasa todos los miembros a la 0.6.0 con los formatos nuevos apagados:
+Un miembro que se queda atrás recibe una instantánea del archivo de otro, que una versión anterior rechaza en cuanto tiene un formato nuevo. Primero pasa todos los miembros a la 0.6.0 o posterior con los formatos nuevos apagados:
 
 ```toml
 [storage]
