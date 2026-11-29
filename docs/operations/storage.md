@@ -17,7 +17,7 @@ grafeno storage stats --config /etc/grafeno/grafeno.toml
 grafeno storage status --config /etc/grafeno/grafeno.toml
 ```
 
-`stats` shows what each table takes, and the free and fragmented space (`--namespaces` per namespace). `status` lists the work pending: space a compaction would give back, namespaces without dictionaries or without an indexing policy, and the migrations recorded. Over HTTP, owners have `GET /v1/storage`.
+`stats` shows what each table takes, and the free and fragmented space (`--namespaces` per namespace); it reads every page, which takes minutes on a file of tens of GiB, while `stats --quick` lists each table's entries and the file's size at once. `status` lists the work pending: space a compaction would give back, namespaces without dictionaries or without an indexing policy, and the migrations recorded. Over HTTP, owners have `GET /v1/storage`.
 
 ## Bring a file up to date
 
@@ -58,7 +58,7 @@ The image runs any `grafeno` command, so a stopped container's volume migrates w
 
 ```bash
 docker stop grafeno
-docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.1 \
+docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.2 \
   storage apply --config /data/grafeno.toml --encoding compressed \
   --reindex-existing --fulltext postings --vector-links numbers --verify --compact
 docker start grafeno
