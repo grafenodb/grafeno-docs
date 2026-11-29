@@ -15,6 +15,7 @@ One program, `grafeno`, is the server, the console and every administration comm
 | `grafeno instances` | List instances; `drop` one, or `rollback` one after an upgrade. |
 | `grafeno doctor` | Check settings, permissions, the database, disk space, the port and the service. |
 | `grafeno config token` | Print the server's token (`config path` prints where the settings are). `--rotate` has the running server replace it with a new one, printed and written to the settings file. |
+| `grafeno config get / set / unset` | Read and change one setting (`maintenance.window`) keeping the file's comments; a value the server would not take is refused ([Server settings](../gq/settings.md)). |
 | `grafeno serve --config F` | Run the server in the foreground (the services do this). |
 | `grafeno restore BACKUP NEW` | Recover a backup into a new database file ([Backups](./backups.md)). |
 
@@ -42,7 +43,7 @@ The commands below inspect and repair the data. Commands that use `--db` open th
 | `grafeno rebuild --db F -n NS` | Rebuild indexes and counters from records. |
 | `grafeno extract --db F -n NS` | Link mentions in new and changed text. |
 | `grafeno export --db F -o data.jsonl` | Export JSON Lines. |
-| `grafeno import --db F data.jsonl` | Import an export transactionally. |
+| `grafeno import --db F data.jsonl` | Import an export transactionally. Once the records and indexes are in, the load finishes by itself: dictionaries, compression and compaction (`--no-finish` skips it). |
 | `grafeno vacuum --db F [--maximum]` | Give the space deletes freed back to the system ([Storage](./storage.md#give-space-back)). |
 | `grafeno storage stats \| status --db F` | What each table takes, and the work pending. |
 | `grafeno storage plan \| apply \| resume \| verify --db F` | Bring a file up to the current storage formats, or back ([Storage and migrations](./storage.md)). |

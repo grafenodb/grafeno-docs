@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # Configuration
 
-The engine reads its settings from `grafeno.toml`: the service does, and so do `grafeno serve --config` and `grafeno shell --config`. Restart the service after changing it. Where it is:
+The engine reads its settings from `grafeno.toml`: the service does, and so do `grafeno serve --config` and `grafeno shell --config`. Restart the service after changing it (the maintenance is taken at once when changed by command or GQ). Where it is:
 
 | System | File |
 | --- | --- |
@@ -15,6 +15,12 @@ The engine reads its settings from `grafeno.toml`: the service does, and so do `
 | Anywhere | `grafeno config path` prints it |
 
 `grafeno config init` writes a new one with a fresh token; `grafeno config token` prints the token. Flags and environment variables (`GRAFENO_DB`, `GRAFENO_ADDR`, `GRAFENO_TOKEN`) override the file. Every setting is optional: what is missing takes the default shown.
+
+Every setting can also be changed by a command or a GQ script, without editing the file: `grafeno config get | set | unset` from a shell, and `SHOW SETTINGS`, `ALTER SERVER SET` and `ALTER SERVER RESET` for owners ([Server settings](../gq/settings.md)). Both keep the file's comments and refuse what the server would not take.
+
+```bash
+grafeno config set maintenance.window 01:00-03:00
+```
 
 ## The essentials
 
@@ -102,6 +108,21 @@ communities = ["notes"]         # keep community summaries fresh
 communities_every_secs = 300
 communities_min_changes = 50
 ```
+
+## `[maintenance]`: compaction without stopping
+
+```toml
+[maintenance]
+compact = "window"        # "off" turns it off
+window = "03:00-05:00"    # UTC; it may run past midnight
+maximum = true            # also pack partly filled pages
+min_free_mib = 256        # only when at least this much would come back
+min_free_percent = 25     # and at least this share of the file
+max_secs = 600            # no pass starts after this long
+check_every_secs = 300
+```
+
+Without a `[maintenance]` section, a server compacts every night between 03:00 and 05:00 UTC, pages packed, when at least 256 MiB and a quarter of the file would come back: what bulk loads leave is given back at a quiet time. A section given is taken as it is. A running server takes changes made with `grafeno config set` or `ALTER SERVER SET` at once.
 
 ## `[cluster]`: membership of a cluster
 

@@ -70,15 +70,23 @@ Los propietarios pueden migrar sin detener el servidor: `POST /v1/storage/migrat
 
 ## Devolver espacio
 
-Los borrados dejan páginas libres en el archivo. `grafeno vacuum --db F` las devuelve con el servidor detenido (`--maximum` también junta las páginas a medio llenar). Un servidor en marcha se compacta solo, sin detenerse: `POST /v1/storage/compact` (propietarios), o con un horario:
+Los borrados dejan páginas libres en el archivo. `grafeno vacuum --db F` las devuelve con el servidor detenido (`--maximum` también junta las páginas a medio llenar). Un servidor en marcha se compacta solo, sin detenerse: `POST /v1/storage/compact` (propietarios), o con un horario. Sin una sección `[maintenance]` compacta cada noche entre las 03:00 y las 05:00 UTC cuando se recuperaría bastante; para cambiarlo, por comando o por GQ:
 
-```toml
-[maintenance]
-compact = "window"
-window = "02:00-04:00"   # UTC
+```bash
+grafeno config set maintenance.window 02:00-04:00
 ```
 
+```text
+ALTER SERVER SET maintenance.window = '02:00-04:00';
+```
+
+Ver [`[maintenance]`](../reference/configuration.md#maintenance-compactar-sin-detenerse).
+
 Las peticiones que llegan durante una pasada la esperan, una fracción de segundo: en un archivo de 272 MiB con tres cuartas partes borradas, una compactación tardó 0,4 s y dejó 57 MiB.
+
+## Cargas masivas
+
+Una carga termina sola cuando sus registros e índices están dentro: entrena diccionarios con lo cargado, reescribe esos valores comprimidos y, con `grafeno import` (que tiene el archivo para sí), compacta el archivo. La carga no hace nada de esto mientras escribe, así que no se vuelve más lenta. La importación de un servidor responde en cuanto los registros están dentro: se pueden leer y escribir al instante, los índices que dejó pendientes se construyen en segundo plano (las consultas siguen siendo correctas mientras tanto, leyendo sin el índice hasta que esté listo) y después los diccionarios. Un servidor no compacta después de una carga, porque una pasada sobre un archivo grande retiene todas las peticiones; el mantenimiento nocturno devuelve ese espacio. `grafeno import --no-finish` y `?finish=false` dejan los namespaces como se cargaron.
 
 ## Volver atrás
 

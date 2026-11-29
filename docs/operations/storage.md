@@ -70,15 +70,23 @@ Owners can migrate without stopping the server: `POST /v1/storage/migrations` wi
 
 ## Give space back
 
-Deletes leave free pages in the file. `grafeno vacuum --db F` gives them back with the server stopped (`--maximum` also packs partly filled pages). A running server compacts itself without stopping: `POST /v1/storage/compact` (owners), or on a schedule:
+Deletes leave free pages in the file. `grafeno vacuum --db F` gives them back with the server stopped (`--maximum` also packs partly filled pages). A running server compacts itself without stopping: `POST /v1/storage/compact` (owners), or on a schedule. Without a `[maintenance]` section it compacts every night between 03:00 and 05:00 UTC when enough would come back; to change it, by command or GQ:
 
-```toml
-[maintenance]
-compact = "window"
-window = "02:00-04:00"   # UTC
+```bash
+grafeno config set maintenance.window 02:00-04:00
 ```
 
+```text
+ALTER SERVER SET maintenance.window = '02:00-04:00';
+```
+
+See [`[maintenance]`](../reference/configuration.md#maintenance-compaction-without-stopping).
+
 Requests that come during a pass wait for it, a fraction of a second: on a 272 MiB file with three quarters deleted, a compaction took 0.4 s and left 57 MiB.
+
+## Bulk loads
+
+A load finishes by itself once its records and indexes are in: it trains dictionaries on what was loaded, rewrites those values compressed and, with `grafeno import` (which has the file alone), compacts the file. The load does none of this as it writes, so it is not slowed down. A server's import answers as soon as the records are in: they can be read and written at once, the indexes it held back are built in the background (queries stay correct meanwhile, reading without the index until it is ready), and the dictionaries follow. A server does not compact after a load, since a pass on a large file holds every request; the nightly maintenance gives that space back. `grafeno import --no-finish` and `?finish=false` leave the namespaces as loaded.
 
 ## Going back
 

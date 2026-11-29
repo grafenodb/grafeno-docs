@@ -78,6 +78,7 @@ const sidebars: SidebarsConfig = {
             'gq/transactions',
             'gq/namespaces',
             'gq/events',
+            'gq/settings',
             'gq/explain-profile-trace',
             'gq/parameters',
           ],

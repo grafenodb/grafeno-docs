@@ -14,6 +14,7 @@ Un solo programa, `grafeno`, es el servidor, la consola y todos los comandos de 
 | `grafeno setup` | Crea una instancia: carpeta de datos, configuración, primer administrador, servicio ([Instancias](./instances.md)). |
 | `grafeno instances` | Lista las instancias; quita una (`drop`) o vuelve atrás una tras actualizar (`rollback`). |
 | `grafeno doctor` | Revisa configuración, permisos, la base, el espacio en disco, el puerto y el servicio. |
+| `grafeno config get / set / unset` | Leer y cambiar un ajuste (`maintenance.window`) conservando los comentarios del archivo; un valor que el servidor no aceptaría se rechaza ([Ajustes del servidor](../gq/settings.md)). |
 | `grafeno config token` | Muestra el token del servidor (`config path` muestra dónde está la configuración). `--rotate` hace que el servidor en marcha lo reemplace por uno nuevo, que muestra y escribe en el archivo de configuración. |
 | `grafeno serve --config F` | Corre el servidor en primer plano (es lo que hacen los servicios). |
 | `grafeno restore RESPALDO NUEVO` | Recupera un respaldo en un archivo de base nuevo ([Respaldos](./backups.md)). |
@@ -42,7 +43,7 @@ Los comandos de abajo inspeccionan y reparan los datos. Los comandos con `--db` 
 | `grafeno rebuild --db F -n NS` | Reconstruir índices y contadores desde los registros. |
 | `grafeno extract --db F -n NS` | Enlazar menciones de textos nuevos o modificados. |
 | `grafeno export --db F -o datos.jsonl` | Exportar JSON Lines. |
-| `grafeno import --db F datos.jsonl` | Importar una exportación en una transacción. |
+| `grafeno import --db F datos.jsonl` | Importar una exportación en una transacción. Cuando los registros y los índices están dentro, la carga termina sola: diccionarios, compresión y compactación (`--no-finish` lo omite). |
 | `grafeno vacuum --db F [--maximum]` | Devolver al sistema el espacio que liberaron los borrados ([Almacenamiento](./storage.md#devolver-espacio)). |
 | `grafeno storage stats \| status --db F` | Lo que ocupa cada tabla y el trabajo pendiente. |
 | `grafeno storage plan \| apply \| resume \| verify --db F` | Llevar un archivo a los formatos de almacenamiento actuales, o de vuelta ([Almacenamiento y migraciones](./storage.md)). |

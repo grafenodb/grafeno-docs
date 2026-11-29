@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # Configuración
 
-El motor lee su configuración de `grafeno.toml`: lo leen el servicio, `grafeno serve --config` y `grafeno shell --config`. Reinicia el servicio después de cambiarlo. Dónde está:
+El motor lee su configuración de `grafeno.toml`: lo leen el servicio, `grafeno serve --config` y `grafeno shell --config`. Reinicia el servicio después de cambiarlo (el mantenimiento se aplica al instante si se cambia por comando o por GQ). Dónde está:
 
 | Sistema | Archivo |
 | --- | --- |
@@ -15,6 +15,12 @@ El motor lee su configuración de `grafeno.toml`: lo leen el servicio, `grafeno 
 | Cualquiera | `grafeno config path` lo muestra |
 
 `grafeno config init` escribe uno nuevo con un token nuevo; `grafeno config token` muestra el token. Las opciones de línea de comandos y las variables de entorno (`GRAFENO_DB`, `GRAFENO_ADDR`, `GRAFENO_TOKEN`) tienen prioridad sobre el archivo. Toda opción es opcional: lo que falta toma el valor por defecto que se muestra.
+
+Cualquier opción también se cambia con un comando o un script GQ, sin editar el archivo: `grafeno config get | set | unset` desde la terminal, y `SHOW SETTINGS`, `ALTER SERVER SET` y `ALTER SERVER RESET` para los propietarios ([Ajustes del servidor](../gq/settings.md)). Ambos conservan los comentarios del archivo y rechazan lo que el servidor no aceptaría.
+
+```bash
+grafeno config set maintenance.window 01:00-03:00
+```
 
 ## Lo esencial
 
@@ -102,6 +108,21 @@ communities = ["notes"]         # mantiene al día los resúmenes de comunidades
 communities_every_secs = 300
 communities_min_changes = 50
 ```
+
+## `[maintenance]`: compactar sin detenerse
+
+```toml
+[maintenance]
+compact = "window"        # "off" lo desactiva
+window = "03:00-05:00"    # UTC; puede pasar la medianoche
+maximum = true            # también junta las páginas a medio llenar
+min_free_mib = 256        # solo si se recuperaría al menos esto
+min_free_percent = 25     # y al menos esta parte del archivo
+max_secs = 600            # ninguna pasada empieza después de esto
+check_every_secs = 300
+```
+
+Sin una sección `[maintenance]`, el servidor compacta cada noche entre las 03:00 y las 05:00 UTC, juntando las páginas, cuando se recuperarían al menos 256 MiB y una cuarta parte del archivo: lo que dejan las cargas masivas se devuelve en una hora tranquila. Una sección dada se toma tal cual. Un servidor en marcha aplica al instante los cambios hechos con `grafeno config set` o `ALTER SERVER SET`.
 
 ## `[cluster]`: pertenencia a un clúster
 
