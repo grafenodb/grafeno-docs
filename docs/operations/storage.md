@@ -58,7 +58,7 @@ The image runs any `grafeno` command, so a stopped container's volume migrates w
 
 ```bash
 docker stop grafeno
-docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.6.2 \
+docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.7.0 \
   storage apply --config /data/grafeno.toml --encoding compressed \
   --reindex-existing --fulltext postings --vector-links numbers --verify --compact
 docker start grafeno
