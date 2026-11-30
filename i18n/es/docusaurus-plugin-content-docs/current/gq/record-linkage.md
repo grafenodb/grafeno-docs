@@ -46,6 +46,37 @@ RETURN node.national_id, node.surname, node.name, score, decision, bits,
 
 Cada candidato llega con su puntaje, su decisión (`same`, `review`, `different`) y, campo por campo, los dos valores, su similitud y, con el modelo probabilístico, el nivel y los bits que sumó.
 
+## Bloqueo: qué registros se comparan
+
+Un registro se compara con candidatos, no con toda la etiqueta. Sin `blocking`, salen de los índices sobre las propiedades de la regla: valores iguales por índices exactos (un valor que tienen más de 1 000 nodos, como el sexo, no da ninguno) y textos parecidos por índices difusos. Sin ninguno de los dos, solo se comparan los primeros 20 000 nodos de la etiqueta, así que dale índices o pasadas a una etiqueta grande.
+
+`blocking` declara en cambio las pasadas de un índice de pacientes o de personas. Los candidatos son los nodos que comparten **todas** las claves de una pasada con el registro, sumando todas las pasadas:
+
+```text
+CREATE OR REPLACE MATCH RULE FOR :Person {
+  blocking: [
+    ['phonetic_es(first_word(surname))', 'year(born_on)'],
+    ['born_on'],
+    ['first_word(surname)', 'first_word(name)'],
+    {keys: ['initials(name)', 'initials(surname)', 'year(born_on)'], limit: 500}
+  ],
+  model: 'fellegi_sunter',
+  fields: [ … ]};
+```
+
+Una clave es una propiedad, o funciones de ella:
+
+| Función | Da |
+| --- | --- |
+| `normalize(x)` | en minúsculas, sin tildes ni puntuación |
+| `phonetic_es(x)`, `soundex(x)` | cómo suena (español, inglés) |
+| `first_word(x)`, `last_word(x)` | una palabra: el primer apellido |
+| `initials(x)` | la primera letra de cada palabra |
+| `prefix(x, n)` | sus primeras `n` letras, normalizadas |
+| `year(x)`, `year_month(x)` | el comienzo de una fecha ISO |
+
+Cada pasada atrapa lo que las otras pierden: un error en el apellido sigue sonando igual, un día y mes invertidos conservan el año, una fecha equivocada conserva los nombres. Guardar la regla construye un índice de bloqueo por pasada: `SHOW INDEXES` los lista con el tipo `blocking`, las escrituras los mantienen al día y los planes de consulta nunca los usan. Un bloque con más nodos que el `limit` de su pasada (1 000 por defecto) es demasiado común para decir algo y no da candidatos. Cada candidato dice qué pasadas lo encontraron (`passes` en `POST /v1/{ns}/match`).
+
 ## Dos modelos
 
 ### `weighted`

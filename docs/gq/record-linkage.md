@@ -46,6 +46,37 @@ RETURN node.national_id, node.surname, node.name, score, decision, bits,
 
 Each candidate comes with its score, its decision (`same`, `review`, `different`) and, field by field, the two values, their similarity and, under the probabilistic model, the level and the bits it added.
 
+## Blocking: which records are compared
+
+A record is compared with candidates, not with the whole label. Without `blocking`, they come from the indexes on the rule's properties: equal values through exact indexes (a value held by more than 1 000 nodes, such as a sex, gives none) and similar texts through fuzzy indexes. With neither, only the first 20 000 nodes of the label are compared, so give a large label indexes or passes.
+
+`blocking` declares the passes of a patient or person index instead. The candidates are the nodes that share **every** key of a pass with the record, over all passes:
+
+```text
+CREATE OR REPLACE MATCH RULE FOR :Person {
+  blocking: [
+    ['phonetic_es(first_word(surname))', 'year(born_on)'],
+    ['born_on'],
+    ['first_word(surname)', 'first_word(name)'],
+    {keys: ['initials(name)', 'initials(surname)', 'year(born_on)'], limit: 500}
+  ],
+  model: 'fellegi_sunter',
+  fields: [ … ]};
+```
+
+A key is a property, or functions of one:
+
+| Function | Gives |
+| --- | --- |
+| `normalize(x)` | lowercase, without accents or punctuation |
+| `phonetic_es(x)`, `soundex(x)` | how it sounds (Spanish, English) |
+| `first_word(x)`, `last_word(x)` | a word of it: the first surname |
+| `initials(x)` | the first letter of each word |
+| `prefix(x, n)` | its first `n` letters, normalized |
+| `year(x)`, `year_month(x)` | the start of an ISO date |
+
+Each pass catches what the others miss: a typo in the surname still sounds alike, a swapped day and month keeps the year, a wrong date keeps the names. Storing the rule builds a blocking index per pass: `SHOW INDEXES` lists them with the kind `blocking`, writes keep them up to date, and query plans never use them. A block of more nodes than its pass's `limit` (1 000 by default) is too common to say anything and gives no candidates. Each candidate says which passes found it (`passes` in `POST /v1/{ns}/match`).
+
 ## Two models
 
 ### `weighted`
