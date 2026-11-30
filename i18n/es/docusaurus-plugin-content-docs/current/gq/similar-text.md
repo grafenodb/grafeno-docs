@@ -150,5 +150,5 @@ RETURN a.name, b.name, round(score, 3) AS score ORDER BY score DESC;
 ```
 
 :::tip Decidir quién es el mismo
-Decidir que dos registros son la misma cosa requiere más de un campo. Una **regla de coincidencia** por etiqueta (claves fuertes, campos con peso, umbrales) y `db.match` puntúan candidatos y explican cada puntaje; se configuran por la API HTTP, ver [Memoria de agentes](../guides/agent-memory.md).
+Decidir que dos registros son la misma cosa requiere más de un campo. Una **regla de coincidencia** por etiqueta (claves fuertes, campos con peso, umbrales, el modelo probabilístico de Fellegi-Sunter) y `db.match` puntúan candidatos y explican cada puntaje: ver [Vinculación de registros](./record-linkage.md).
 :::

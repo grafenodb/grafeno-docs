@@ -150,5 +150,5 @@ RETURN a.name, b.name, round(score, 3) AS score ORDER BY score DESC;
 ```
 
 :::tip Deciding who is the same
-Deciding that two records are the same thing takes more than one field. A **match rule** per label (strong keys, weighted fields, thresholds) and `db.match` score candidates and explain each score; they are set up over the HTTP API, see [Agent memory](../guides/agent-memory.md).
+Deciding that two records are the same thing takes more than one field. A **match rule** per label (strong keys, fields with weights, thresholds, the probabilistic Fellegi-Sunter model) and `db.match` score candidates and explain each score: see [Record linkage](./record-linkage.md).
 :::

@@ -66,7 +66,7 @@ const sidebars: SidebarsConfig = {
         {
           type: 'category',
           label: 'Search',
-          items: ['gq/full-text', 'gq/similar-text'],
+          items: ['gq/full-text', 'gq/similar-text', 'gq/record-linkage'],
         },
         {
           type: 'category',

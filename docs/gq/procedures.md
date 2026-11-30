@@ -158,7 +158,7 @@ RETURN name, arguments ORDER BY name LIMIT 6;
 | `db.search(text, …)` | `node`, `score` | text, vector or hybrid search: [Full-text search](full-text.md), [Hybrid search](../vectors/hybrid-search.md) |
 | `db.searchIndex(index, query, …)` | `node`, `score`, `fragments` | a full-text index |
 | `db.searchFuzzy(label, key, text, …)` | `node`, `score` | look-alike text: [Similar text](similar-text.md) |
-| `db.match(label, properties, …)` | `node`, `score`, `decision`, `fields` | records that may be the same entity |
+| `db.match(label, properties, …)` | `node`, `score`, `decision`, `fields`, `bits` | records that may be the same entity |
 | `db.searchVector(vector, …)`, `db.searchVectors`, `db.similar` | `node`, `score` | nearest vectors: [Vectors](../vectors/index.md) |
 | `temporal.series(start, end, step)` | `at` | one time per step: [Dates](dates.md#a-series-of-times) |
 | `algo.*` | per algorithm | graph algorithms: [Graph algorithms](../algorithms/index.md) |
