@@ -13,7 +13,7 @@ Grafeno son dos productos, que se instalan por separado: **el motor** (la base d
 | Producto | Último release | Qué cambió |
 | --- | --- | --- |
 | Motor de Grafeno | 0.7.0 | [Notas del release](https://github.com/grafenodb/grafeno/releases/latest) |
-| Grafeno Studio | 0.5.0 | [Notas del release](https://github.com/grafenodb/grafeno-studio/releases/latest) |
+| Grafeno Studio | 0.6.0 | [Notas del release](https://github.com/grafenodb/grafeno-studio/releases/latest) |
 
 ## El motor de Grafeno
 
@@ -72,6 +72,12 @@ La app de escritorio, **Grafeno Desktop**. Necesita un motor al cual conectarse 
 | RHEL, Fedora (x86_64) | [grafeno-desktop-linux-x86_64.rpm](https://github.com/grafenodb/grafeno-studio/releases/latest/download/grafeno-desktop-linux-x86_64.rpm) |
 | Cualquier Linux (x86_64) | [grafeno-desktop-linux-x86_64.AppImage](https://github.com/grafenodb/grafeno-studio/releases/latest/download/grafeno-desktop-linux-x86_64.AppImage) — hazlo ejecutable y ábrelo |
 | Un servidor web | [grafeno-studio-web.zip](https://github.com/grafenodb/grafeno-studio/releases/latest/download/grafeno-studio-web.zip) — el Studio como página web estática; arranca el motor con `--cors-origin <su dirección>` |
+
+El Studio también viene como imagen de contenedor, para linux/amd64 y linux/arm64: la página web servida en el puerto 8080. Con `GRAFENO_URL` pasa las rutas del motor a ese motor, así ambos comparten dirección y el motor no necesita `--cors-origin`:
+
+```bash
+docker run -d --name grafeno-studio -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.6.0
+```
 
 Cómo conectarlo a tu motor: [Grafeno Studio](./get-started/studio.md).
 

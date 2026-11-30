@@ -13,7 +13,7 @@ Grafeno comes as two products, installed apart: **the engine** (the database, wh
 | Product | Latest release | What changed |
 | --- | --- | --- |
 | Grafeno engine | 0.7.0 | [Release notes](https://github.com/grafenodb/grafeno/releases/latest) |
-| Grafeno Studio | 0.5.0 | [Release notes](https://github.com/grafenodb/grafeno-studio/releases/latest) |
+| Grafeno Studio | 0.6.0 | [Release notes](https://github.com/grafenodb/grafeno-studio/releases/latest) |
 
 ## The Grafeno engine
 
@@ -72,6 +72,12 @@ The desktop app, **Grafeno Desktop**. It needs an engine to connect to — the o
 | RHEL, Fedora (x86_64) | [grafeno-desktop-linux-x86_64.rpm](https://github.com/grafenodb/grafeno-studio/releases/latest/download/grafeno-desktop-linux-x86_64.rpm) |
 | Any Linux (x86_64) | [grafeno-desktop-linux-x86_64.AppImage](https://github.com/grafenodb/grafeno-studio/releases/latest/download/grafeno-desktop-linux-x86_64.AppImage) — make it executable and run it |
 | A web server | [grafeno-studio-web.zip](https://github.com/grafenodb/grafeno-studio/releases/latest/download/grafeno-studio-web.zip) — the Studio as a static web page; start the engine with `--cors-origin <its address>` |
+
+The Studio also comes as a container image, for linux/amd64 and linux/arm64: the web page served on port 8080. With `GRAFENO_URL` it passes the engine's routes to that engine, so the two share an address and the engine needs no `--cors-origin`:
+
+```bash
+docker run -d --name grafeno-studio -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.6.0
+```
 
 How to connect it to your engine: [Grafeno Studio](./get-started/studio.md).
 
