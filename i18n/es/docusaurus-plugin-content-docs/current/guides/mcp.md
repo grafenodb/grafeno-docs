@@ -111,7 +111,7 @@ Los ejemplos de abajo vienen de una sesión con un motor: un agente que registr�
 
 ## Textos largos: `ingest`
 
-`remember` guarda un recuerdo. `ingest` toma un texto entero y lo corta como está escrito, sin modelo:
+`remember` guarda un recuerdo. Con un `name` que ya existe, añade a ese nodo; `"on_existing": "reuse"` devuelve su id sin cambiar nada (así un agente cuya clave solo puede cambiar lo que grabó puede nombrar un proyecto que creó otro agente, y enlazarse a él), y `"fail"` lo rechaza. `ingest` toma un texto entero y lo corta como está escrito, sin modelo:
 
 | `kind` | Se corta en |
 | --- | --- |
@@ -219,7 +219,7 @@ Un palacio mental ordena en lugares recuerdos que ya existen, para que un agente
 
 Estos ejemplos vienen de otra sesión, con tres notas sobre un motor de almacenamiento.
 
-Un palacio y una sala se crean una vez; pedirlos de nuevo devuelve los que hay. Un palacio o una sala se indican por su nombre o por su id.
+Un palacio y una sala se crean una vez; pedirlos de nuevo devuelve los que hay. Un palacio o una sala se indican por su nombre o por su id, y una sala también como `"Work/Storage"`. Si dos palacios tienen una sala con el mismo nombre y no se dice el palacio, `palace_anchor` toma la del palacio donde el recuerdo ya está anclado; si no, la respuesta nombra los palacios.
 
 ```json
 {"name": "palace_create", "arguments": {"name": "Work", "description": "Projects I work on"}}
@@ -308,7 +308,7 @@ Los recuerdos se guardan como siempre, con `remember` y `relate`, y después se 
 }
 ```
 
-Un recorrido devuelve solo lo que está en un palacio o se alcanza desde él; un recuerdo que coincide con el tema y no está anclado le toca a `recall`.
+Un recorrido devuelve solo lo que está en un palacio o se alcanza desde él; un recuerdo que coincide con el tema y no está anclado le toca a `recall`. `recall` y `context` también se quedan en un palacio, por palabras y por significado: con `"palace": "Work"` (o `"room": "Work/Storage"`) devuelven solo los recuerdos anclados ahí y lo que está `around` de ellos (una relación por defecto, `0` para solo los anclados).
 
 Tres cosas más que hace un recorrido:
 

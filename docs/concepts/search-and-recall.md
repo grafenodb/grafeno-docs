@@ -86,6 +86,8 @@ Each result says why it was found, in `signals`:
 
 Send `embedding` with the question's vector too, and recall uses meaning as well as words. In the console: `\recall who leads robotics?`.
 
+`palace` (a name or an id) or `room` (its id, its name with `palace`, or `"palace/room"`) keeps recall, and context, to the memories anchored there and what is `around` them (1 relation by default). Several projects can share a namespace, a [palace](../guides/mcp.md#memories-by-place-the-palace_-tools) each, and a question about one brings back only its memories: they are searched among, by words and by meaning, not picked from the whole namespace and then filtered.
+
 A memory only one of the two searches finds still ranks high when that search ranks it high: a question in Spanish about a memory written in English shares no words with it, and its meaning is enough. `labels` keeps the results to some kinds of node, and recall searches among those too, so asking for `["Decision"]` finds an old decision even under thousands of conversations about the same topic.
 
 ### Replaced memories

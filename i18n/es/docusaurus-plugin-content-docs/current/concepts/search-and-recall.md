@@ -86,6 +86,8 @@ Cada resultado dice por qué se encontró, en `signals`:
 
 Envía también `embedding` con el vector de la pregunta, y el recall usa significado además de palabras. En la consola: `\recall who leads robotics?`.
 
+`palace` (un nombre o un id) o `room` (su id, su nombre con `palace`, o `"palacio/sala"`) dejan el recall, y el contexto, en los recuerdos anclados ahí y en lo que está `around` de ellos (1 relación por defecto). Varios proyectos pueden compartir un namespace, un [palacio](../guides/mcp.md#los-recuerdos-por-lugar-las-herramientas-palace_) cada uno, y una pregunta sobre uno devuelve solo sus recuerdos: se busca entre ellos, por palabras y por significado, no se toman de todo el namespace para filtrarlos después.
+
 Un recuerdo que solo una de las dos búsquedas encuentra sigue saliendo arriba si esa búsqueda lo pone arriba: una pregunta en español sobre un recuerdo escrito en inglés no comparte palabras con él, y su significado basta. `labels` deja los resultados en algunos tipos de nodo, y el recall también busca entre ellos, así que pedir `["Decision"]` encuentra una decisión antigua aunque haya miles de conversaciones sobre el mismo tema.
 
 ### Recuerdos reemplazados

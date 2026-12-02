@@ -111,7 +111,7 @@ The examples below come from one session with an engine: an agent that recorded 
 
 ## Long texts: `ingest`
 
-`remember` stores one memory. `ingest` takes a whole text and cuts it the way it is written, with no model:
+`remember` stores one memory. With a `name` that exists it adds to that node; `"on_existing": "reuse"` gives back its id and changes nothing (so an agent whose key may change only what it recorded can still name a project another agent made, and link to it), and `"fail"` refuses. `ingest` takes a whole text and cuts it the way it is written, with no model:
 
 | `kind` | Cut at |
 | --- | --- |
@@ -219,7 +219,7 @@ A mental palace arranges memories that already exist into places, so an agent fi
 
 These examples come from another session, with three notes about a storage engine.
 
-A palace and a room are made once; asking again returns the ones there are. A palace or a room is given by its name or its id.
+A palace and a room are made once; asking again returns the ones there are. A palace or a room is given by its name or its id, and a room also as `"Work/Storage"`. When two palaces have a room of the same name and the palace is not said, `palace_anchor` takes the one in the palace the memory is already anchored in; otherwise the answer names the palaces.
 
 ```json
 {"name": "palace_create", "arguments": {"name": "Work", "description": "Projects I work on"}}
@@ -308,7 +308,7 @@ Memories are stored as always, with `remember` and `relate`, and then anchored. 
 }
 ```
 
-A walk returns only what is in a palace or reached from it; a memory that matches the topic and is anchored nowhere is `recall`'s to find.
+A walk returns only what is in a palace or reached from it; a memory that matches the topic and is anchored nowhere is `recall`'s to find. `recall` and `context` keep to a palace too, by words and by meaning: with `"palace": "Work"` (or `"room": "Work/Storage"`) they bring back only the memories anchored there and what is `around` them (one relation by default, `0` for the anchored ones alone).
 
 Three more things a walk does:
 
