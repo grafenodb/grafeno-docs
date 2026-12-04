@@ -70,7 +70,7 @@ Owners can migrate without stopping the server: `POST /v1/storage/migrations` wi
 
 ## Give space back
 
-Deletes leave free pages in the file. `grafeno vacuum --db F` gives them back with the server stopped (`--maximum` also packs partly filled pages). A running server compacts itself without stopping: `POST /v1/storage/compact` (owners), or on a schedule. Without a `[maintenance]` section it compacts every night between 03:00 and 05:00 UTC when enough would come back; to change it, by command or GQ:
+Deletes leave free pages in the file. `grafeno vacuum --db F` gives them back with the server stopped (`--maximum` also packs partly filled pages). A running server compacts itself without stopping: `POST /v1/storage/compact` (owners), or on a schedule. Without a `[maintenance]` section it compacts every night between 03:00 and 05:00 UTC when enough would come back. To change it, by command (in the file, taken when the server restarts) or by GQ (taken at once):
 
 ```bash
 grafeno config set maintenance.window 02:00-04:00

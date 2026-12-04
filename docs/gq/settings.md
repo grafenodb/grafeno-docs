@@ -44,7 +44,7 @@ Only the server's owners (its token, or a superuser account), and only on a serv
 
 ## The same from a shell
 
-`grafeno config` does the same on the file, with the server running or not:
+`grafeno config` does the same on the file, with the server running or not. It writes only the file: a running server takes the change when it restarts (for the maintenance at once, use `ALTER SERVER SET` as well).
 
 ```bash
 grafeno config get                          # every setting

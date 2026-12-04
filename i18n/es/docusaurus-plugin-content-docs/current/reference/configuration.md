@@ -122,7 +122,7 @@ max_secs = 600            # ninguna pasada empieza después de esto
 check_every_secs = 300
 ```
 
-Sin una sección `[maintenance]`, el servidor compacta cada noche entre las 03:00 y las 05:00 UTC, juntando las páginas, cuando se recuperarían al menos 256 MiB y una cuarta parte del archivo: lo que dejan las cargas masivas se devuelve en una hora tranquila. Una sección dada se toma tal cual; una ventana dada sin `compact` la activa. Un servidor en marcha aplica al instante los cambios hechos con `grafeno config set` o `ALTER SERVER SET`.
+Sin una sección `[maintenance]`, el servidor compacta cada noche entre las 03:00 y las 05:00 UTC, juntando las páginas, cuando se recuperarían al menos 256 MiB y una cuarta parte del archivo: lo que dejan las cargas masivas se devuelve en una hora tranquila. Una sección dada se toma tal cual; una ventana dada sin `compact` la activa. Un servidor en marcha aplica al instante un cambio hecho con `ALTER SERVER SET`; `grafeno config set` solo escribe el archivo, que un servidor en marcha lee al reiniciarse.
 
 ## `[cluster]`: pertenencia a un clúster
 

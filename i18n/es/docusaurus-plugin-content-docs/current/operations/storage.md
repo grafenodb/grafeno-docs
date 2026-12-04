@@ -70,7 +70,7 @@ Los propietarios pueden migrar sin detener el servidor: `POST /v1/storage/migrat
 
 ## Devolver espacio
 
-Los borrados dejan páginas libres en el archivo. `grafeno vacuum --db F` las devuelve con el servidor detenido (`--maximum` también junta las páginas a medio llenar). Un servidor en marcha se compacta solo, sin detenerse: `POST /v1/storage/compact` (propietarios), o con un horario. Sin una sección `[maintenance]` compacta cada noche entre las 03:00 y las 05:00 UTC cuando se recuperaría bastante; para cambiarlo, por comando o por GQ:
+Los borrados dejan páginas libres en el archivo. `grafeno vacuum --db F` las devuelve con el servidor detenido (`--maximum` también junta las páginas a medio llenar). Un servidor en marcha se compacta solo, sin detenerse: `POST /v1/storage/compact` (propietarios), o con un horario. Sin una sección `[maintenance]` compacta cada noche entre las 03:00 y las 05:00 UTC cuando se recuperaría bastante. Para cambiarlo, por comando (en el archivo, se toma al reiniciar el servidor) o por GQ (se toma al instante):
 
 ```bash
 grafeno config set maintenance.window 02:00-04:00

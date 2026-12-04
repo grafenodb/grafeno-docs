@@ -122,7 +122,7 @@ max_secs = 600            # no pass starts after this long
 check_every_secs = 300
 ```
 
-Without a `[maintenance]` section, a server compacts every night between 03:00 and 05:00 UTC, pages packed, when at least 256 MiB and a quarter of the file would come back: what bulk loads leave is given back at a quiet time. A section given is taken as it is; a window given without `compact` turns it on. A running server takes changes made with `grafeno config set` or `ALTER SERVER SET` at once.
+Without a `[maintenance]` section, a server compacts every night between 03:00 and 05:00 UTC, pages packed, when at least 256 MiB and a quarter of the file would come back: what bulk loads leave is given back at a quiet time. A section given is taken as it is; a window given without `compact` turns it on. A running server takes a change made with `ALTER SERVER SET` at once; `grafeno config set` writes only the file, which a running server reads when it restarts.
 
 ## `[cluster]`: membership of a cluster
 

@@ -44,7 +44,7 @@ Solo los propietarios del servidor (su token, o una cuenta de superusuario), y s
 
 ## Lo mismo desde la terminal
 
-`grafeno config` hace lo mismo sobre el archivo, con el servidor en marcha o no:
+`grafeno config` hace lo mismo sobre el archivo, con el servidor en marcha o no. Solo escribe el archivo: un servidor en marcha toma el cambio al reiniciarse (para el mantenimiento al instante, usa también `ALTER SERVER SET`).
 
 ```bash
 grafeno config get                          # todos los ajustes
