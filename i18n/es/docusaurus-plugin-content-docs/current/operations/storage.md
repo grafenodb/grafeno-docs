@@ -50,7 +50,7 @@ grafeno storage apply --config /etc/grafeno/grafeno.toml \
 
 La migración avanza por lotes, cada uno confirmado con su punto de control. Si se detiene, el archivo es válido y queda migrado en parte, y `grafeno storage resume --config …` la termina. Volver a ejecutar `apply` con las mismas opciones no cambia nada; `grafeno storage verify` comprueba los namespaces en cualquier momento. Con 100.000 entidades de catálogo (1 GiB), una migración completa con compactación tardó cerca de un minuto.
 
-El repositorio del motor tiene scripts que hacen todo esto para un servicio, deteniéndolo y arrancándolo alrededor de la migración: `packaging/scripts/storage-upgrade.sh` para un servicio de systemd, `storage-upgrade.ps1` para el servicio de Windows y `storage-upgrade-container.sh` para un contenedor o un servicio de Compose.
+El repositorio del motor tiene scripts que hacen todo esto para un servicio, deteniéndolo y arrancándolo alrededor de la migración: `packaging/scripts/storage-upgrade.sh` para un servicio de systemd, `storage-upgrade.ps1` para el servicio de Windows y `storage-upgrade-container.sh` para un contenedor o un servicio de Compose ([Actualizar el almacenamiento](../scripts/storage-upgrade.md) explica sus opciones, con ejemplos).
 
 ### En un contenedor
 

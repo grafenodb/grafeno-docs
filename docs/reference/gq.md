@@ -49,7 +49,7 @@ RETURN p.name, o.name, r.@recorded_at;
 | `@id`, `@labels`, `@text`, `@embedding`, `@sources` | `@id`, `@label`, `@from`, `@to`, `@sources` |
 | `@importance`, `@accesses`, `@last_access` | `@valid_from`, `@valid_to`, `@recorded_at`, `@expired_at`, `@recorded_by` |
 
-Pseudo-properties are engine fields. Regular properties are JSON values and do not begin with `@`.
+Pseudo-properties are engine fields. Regular properties are JSON values and do not begin with `@`. See [The @ fields](../gq/pseudo-properties.md) for how to read, create, change and remove each one.
 
 ## Plan and measure
 

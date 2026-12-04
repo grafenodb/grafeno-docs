@@ -49,7 +49,7 @@ RETURN p.name, o.name, r.@recorded_at;
 | `@id`, `@labels`, `@text`, `@embedding`, `@sources` | `@id`, `@label`, `@from`, `@to`, `@sources` |
 | `@importance`, `@accesses`, `@last_access` | `@valid_from`, `@valid_to`, `@recorded_at`, `@expired_at`, `@recorded_by` |
 
-Las pseudopropiedades son campos del motor. Las propiedades normales son valores JSON y no comienzan con `@`.
+Las pseudopropiedades son campos del motor. Las propiedades normales son valores JSON y no comienzan con `@`. Consulta [Los campos @](../gq/pseudo-properties.md) para leer, crear, cambiar y quitar cada una.
 
 ## Planificar y medir
 

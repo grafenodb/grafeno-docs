@@ -5,7 +5,7 @@ description: Inspect, back up, export, import, check, and rebuild Grafeno data.
 
 # Administration CLI
 
-One program, `grafeno`, is the server, the console and every administration command. `grafeno --help` lists them, and `grafeno <command> --help` explains one.
+One program, `grafeno`, is the server, the console and every administration command. `grafeno --help` lists them, and `grafeno <command> --help` explains one. The scripts that wrap these commands for installers, services and containers are in [Scripts](../scripts/index.md).
 
 ## The installation
 

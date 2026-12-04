@@ -5,7 +5,7 @@ description: Ejecuta archivos GQ y metacomandos de la consola, de forma interact
 
 # Ejecutar scripts
 
-`grafeno shell` acepta entrada interactiva, un comando, un archivo o la entrada estándar. Devuelve un código distinto de cero si una sentencia falla, por lo que puede usarse en CI y scripts de aplicaciones.
+`grafeno shell` acepta entrada interactiva, un comando, un archivo o la entrada estándar. (Los scripts de shell, PowerShell y Python que vienen con Grafeno están en [Scripts](../scripts/index.md); la `@` de `n.@id` se explica en [Los campos @](../gq/pseudo-properties.md).) Devuelve un código distinto de cero si una sentencia falla, por lo que puede usarse en CI y scripts de aplicaciones.
 
 ## Ejecuta un comando
 

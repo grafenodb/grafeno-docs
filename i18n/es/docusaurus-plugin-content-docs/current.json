@@ -66,5 +66,9 @@
   "sidebar.docs.category.Graph algorithms": {
     "message": "Algoritmos de grafos",
     "description": "The label for category 'Graph algorithms' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Scripts": {
+    "message": "Scripts",
+    "description": "The label for category 'Scripts' in sidebar 'docs'"
   }
 }

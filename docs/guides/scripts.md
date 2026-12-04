@@ -5,7 +5,7 @@ description: Execute GQ files and shell meta-commands interactively or in automa
 
 # Run scripts
 
-`grafeno shell` accepts interactive input, one command, a file, or standard input. It returns a non-zero exit code when a statement fails, so it can be used in CI and application scripts.
+`grafeno shell` accepts interactive input, one command, a file, or standard input. (The shell, PowerShell and Python scripts that ship with Grafeno are in [Scripts](../scripts/index.md); the `@` in `n.@id` is explained in [The @ fields](../gq/pseudo-properties.md).) It returns a non-zero exit code when a statement fails, so it can be used in CI and application scripts.
 
 ## Execute a command
 

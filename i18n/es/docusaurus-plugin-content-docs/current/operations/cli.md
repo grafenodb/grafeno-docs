@@ -5,7 +5,7 @@ description: Inspecciona, respalda, exporta, importa, comprueba y reconstruye da
 
 # CLI de administración
 
-Un solo programa, `grafeno`, es el servidor, la consola y todos los comandos de administración. `grafeno --help` los lista, y `grafeno <comando> --help` explica uno.
+Un solo programa, `grafeno`, es el servidor, la consola y todos los comandos de administración. `grafeno --help` los lista, y `grafeno <comando> --help` explica uno. Los scripts que envuelven estos comandos para instaladores, servicios y contenedores están en [Scripts](../scripts/index.md).
 
 ## La instalación
 
