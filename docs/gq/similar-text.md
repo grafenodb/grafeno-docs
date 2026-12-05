@@ -100,9 +100,9 @@ RETURN node.name, round(score, 3) AS score;
 ```
 
 ```text result title="Result"
- name              | label  | property | unique | entries | fuzzy | on    | key   | kind  | state
--------------------+--------+----------+--------+---------+-------+-------+-------+-------+--------
- Person_name_fuzzy | Person | name     | false  | 70      | true  | nodes | false | fuzzy | online
+ name              | label  | property | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------------+--------+----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ Person_name_fuzzy | Person | name     | false  | 70      | true  | nodes | false | fuzzy | online | manual | 0
 (1 row)
  node.name    | score
 --------------+-------

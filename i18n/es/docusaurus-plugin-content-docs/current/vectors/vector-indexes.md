@@ -29,9 +29,9 @@ CREATE VECTOR INDEX products FOR (p:Product) ON (p.embedding)
 ```
 
 ```text result title="Resultado"
- name     | label   | property  | unique | entries | fuzzy | on    | key   | kind   | state
-----------+---------+-----------+--------+---------+-------+-------+-------+--------+--------
- products | Product | embedding | false  | 0       | false | nodes | false | vector | online
+ name     | label   | property  | unique | entries | fuzzy | on    | key   | kind   | state  | origin | uses
+----------+---------+-----------+--------+---------+-------+-------+-------+--------+--------+--------+------
+ products | Product | embedding | false  | 0       | false | nodes | false | vector | online | manual | 0
 (1 row)
 ```
 
@@ -86,7 +86,24 @@ RETURN node.name, round(score, 3) AS score;
 (2 rows)
 ```
 
-Las condiciones que no son igualdades van después de la búsqueda, en `WHERE`:
+Una propiedad en `where` también puede llevar un mapa de condiciones, que se comprueban igualmente durante la búsqueda: `gt`, `gte`, `lt`, `lte`, `ne` e `in` (una lista de valores). Los números se comparan con números y los textos con textos, las fechas ISO como fechas:
+
+```text run title="Ejemplo"
+CALL db.searchVector([1.0, 0.0, 0.0, 0.3], {index: 'products', limit: 3, where: {price: {lt: 100}, category: {ne: 'jacket'}}})
+YIELD node, score
+RETURN node.name, node.price, round(score, 3) AS score;
+```
+
+```text result title="Resultado"
+ node.name    | node.price | score
+--------------+------------+-------
+ Road shoes   | 90         | 0.95
+ Hiking socks | 15         | 0.837
+ Camp stove   | 60         | 0.164
+(3 rows)
+```
+
+Las condiciones sobre cualquier otra cosa (otro nodo, una expresión) van después de la búsqueda, en `WHERE`; ahí la búsqueda devuelve primero su `limit` y `WHERE` puede dejar menos:
 
 ```text run title="Ejemplo"
 CALL db.searchVector([1.0, 0.0, 0.0, 0.3], {index: 'products', limit: 6}) YIELD node, score
@@ -159,9 +176,9 @@ RETURN node.name, round(score, 3) AS score;
 ```
 
 ```text result title="Resultado"
- name   | label | property | unique | entries | fuzzy | on    | key   | kind   | state
---------+-------+----------+--------+---------+-------+-------+-------+--------+--------
- places | Spot  | xy       | false  | 0       | false | nodes | false | vector | online
+ name   | label | property | unique | entries | fuzzy | on    | key   | kind   | state  | origin | uses
+--------+-------+----------+--------+---------+-------+-------+-------+--------+--------+--------+------
+ places | Spot  | xy       | false  | 0       | false | nodes | false | vector | online | manual | 0
 (1 row)
 3 nodes created
  node.name           | score
@@ -183,7 +200,7 @@ CREATE (:Product {name: 'Broken', embedding: [0.1, 0.2]});
 ```
 
 ```text result title="Resultado"
-error: invalid input: products holds vectors of dimension 4: node 01a20de3-5bcc-7279-ab4a-67902474dc4c has 2 values in embedding
+error: invalid input: products holds vectors of dimension 4: node 01a2477d-a4ae-776e-b5ef-bf34f5e81973 has 2 values in embedding
 ```
 
 ## Ajustar el índice
@@ -226,9 +243,9 @@ RETURN labels(node) AS labels, node.i AS i, round(score, 3) AS score;
 ```text result title="Resultado"
 10 nodes created, 10 properties set
 10 nodes created, 10 properties set
- name     | label   | property   | unique | entries | fuzzy | on    | key   | kind   | state
-----------+---------+------------+--------+---------+-------+-------+-------+--------+--------
- articles | Article | @embedding | false  | 10      | false | nodes | false | vector | online
+ name     | label   | property   | unique | entries | fuzzy | on    | key   | kind   | state  | origin | uses
+----------+---------+------------+--------+---------+-------+-------+-------+--------+--------+--------+------
+ articles | Article | @embedding | false  | 10      | false | nodes | false | vector | online | manual | 0
 (1 row)
  labels    | i | score
 -----------+---+-------
@@ -253,9 +270,9 @@ CREATE VECTOR INDEX reviews FOR (r:Review) ON (r.embedding)
 
 ```text result title="Resultado"
 500 nodes created
- name    | label  | property  | unique | entries | fuzzy | on    | key   | kind   | state
----------+--------+-----------+--------+---------+-------+-------+-------+--------+----------
- reviews | Review | embedding | false  | 0       | false | nodes | false | vector | building
+ name    | label  | property  | unique | entries | fuzzy | on    | key   | kind   | state    | origin | uses
+---------+--------+-----------+--------+---------+-------+-------+-------+--------+----------+--------+------
+ reviews | Review | embedding | false  | 0       | false | nodes | false | vector | building | manual | 0
 (1 row)
 ```
 
@@ -268,12 +285,12 @@ SHOW INDEXES;
 ```
 
 ```text result title="Resultado"
- name     | label   | property   | unique | entries | fuzzy | on    | key   | kind   | state
-----------+---------+------------+--------+---------+-------+-------+-------+--------+----------
- articles | Article | @embedding | false  | 10      | false | nodes | false | vector | online
- places   | Spot    | xy         | false  | 3       | false | nodes | false | vector | online
- products | Product | embedding  | false  | 6       | false | nodes | false | vector | online
- reviews  | Review  | embedding  | false  | 0       | false | nodes | false | vector | building
+ name     | label   | property   | unique | entries | fuzzy | on    | key   | kind   | state    | origin | uses
+----------+---------+------------+--------+---------+-------+-------+-------+--------+----------+--------+------
+ articles | Article | @embedding | false  | 10      | false | nodes | false | vector | online   | manual | 1
+ places   | Spot    | xy         | false  | 3       | false | nodes | false | vector | online   | manual | 1
+ products | Product | embedding  | false  | 6       | false | nodes | false | vector | online   | manual | 8
+ reviews  | Review  | embedding  | false  | 0       | false | nodes | false | vector | building | manual | 0
 (4 rows)
 ```
 
@@ -282,9 +299,9 @@ DROP INDEX reviews;
 ```
 
 ```text result title="Resultado"
- name    | label  | property  | unique | entries | fuzzy | on    | key   | kind   | state
----------+--------+-----------+--------+---------+-------+-------+-------+--------+----------
- reviews | Review | embedding | false  | 0       | false | nodes | false | vector | building
+ name    | label  | property  | unique | entries | fuzzy | on    | key   | kind   | state    | origin | uses
+---------+--------+-----------+--------+---------+-------+-------+-------+--------+----------+--------+------
+ reviews | Review | embedding | false  | 0       | false | nodes | false | vector | building | manual | 0
 (1 row)
 ```
 

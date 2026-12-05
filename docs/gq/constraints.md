@@ -35,7 +35,7 @@ CREATE (:User {name: 'Bruno'});
  User_email_not_null | not_null | User  | email    | present, not null | nodes | 0
 (1 row)
 1 node created
-error: invalid input: User_email_not_null: node 01a1cb1f-39c2-757d-854d-72e16a874c22 has no email
+error: invalid input: User_email_not_null: node 01a2477d-98af-7597-8f49-21a7c07e39d0 has no email
 ```
 
 ## Types: IS :: TYPE
@@ -54,7 +54,7 @@ CREATE (:User {name: 'Diego', email: 'diego@example.org', age: 'forty'});
  User_age_integer | type | User  | age      | :: INTEGER | nodes | 0
 (1 row)
 1 node created
-error: invalid input: User_age_integer: node 01a1cb1f-39ca-7142-be0e-19ff7e79b457 has age = "forty", not of type INTEGER
+error: invalid input: User_age_integer: node 01a2477d-98b1-7210-a068-9f8300fcf9aa has age = "forty", not of type INTEGER
 ```
 
 ## Unique values
@@ -69,7 +69,7 @@ CREATE (:User {name: 'Ana again', email: 'ana@example.org'});
 -------------------+--------+-------+----------+------+-------+---------
  User_email_unique | unique | User  | email    | null | nodes | 2
 (1 row)
-error: invalid input: email must be unique among :User(email): node 01a1cb1f-39bf-734d-84d6-de6222a5f492 already has "ana@example.org"
+error: invalid input: email must be unique among :User(email): node 01a2477d-98ae-73bc-a0af-dbdd0ad7ffcc already has "ana@example.org"
 ```
 
 Unique over several properties: no two books share both `isbn` and `edition`:
@@ -86,7 +86,7 @@ CREATE (:Book {isbn: '978-1', edition: 1});
  Book_isbn_edition_unique | unique | Book  | isbn, edition | null | nodes | 0
 (1 row)
 2 nodes created
-error: invalid input: isbn, edition must be unique among :Book(isbn, edition): node 01a1cb1f-39d3-768d-b656-0db16f8c01ff already has ("978-1", 1)
+error: invalid input: isbn, edition must be unique among :Book(isbn, edition): node 01a2477d-98b4-730f-b464-fcb7249ac945 already has ("978-1", 1)
 ```
 
 ## Keys
@@ -105,7 +105,7 @@ CREATE (:Country {name: 'Nowhere'});
  country_key | key  | Country | code     | present and unique together | nodes | 0
 (1 row)
 1 node created
-error: invalid input: country_key: node 01a1cb1f-39dd-70d0-ad20-e2a18d147d6c has no code ((code) is a key of :Country(code): each needs a boolean, a number or a string)
+error: invalid input: country_key: node 01a2477d-98b7-712a-91a7-3b93a393a6e5 has no code ((code) is a key of :Country(code): each needs a boolean, a number or a string)
 ```
 
 ## Existing data is checked
@@ -119,7 +119,7 @@ CREATE CONSTRAINT FOR (i:Item) REQUIRE i.sku IS UNIQUE;
 
 ```text result title="Result"
 2 nodes created
-error: invalid input: cannot make :Item(sku) unique: nodes 01a1cb1f-39e0-7678-bbe4-16805247af2c and 01a1cb1f-39e0-7679-bcd2-1411fba7568b both have "A"
+error: invalid input: cannot make :Item(sku) unique: nodes 01a2477d-98b7-712b-855f-23f6d782a842 and 01a2477d-98b8-739b-a79e-9d7b6e8c3b92 both have "A"
 ```
 
 ## Rules for facts
@@ -175,7 +175,7 @@ MATCH (b:Person {name: 'Ciro'}), (s:Seat {code: '1A'}) CREATE (b)-[:sits_in]->(s
  seat | edge | sits_in | null     | one per target, on conflict reject | edges | 0
 (1 row)
 3 nodes created, 1 edge created
-error: conflict: seat: 01a1cb1f-39f2-777c-9354-a05a4c23c9d2 already has a current sits_in fact (01a1cb1f-39f2-777d-b8f4-e66db2b2e4e2)
+error: conflict: seat: 01a2477d-98bc-712c-a981-6b882e5c306b already has a current sits_in fact (01a2477d-98bc-712d-80be-7ddd8b414f81)
 ```
 
 ## List and drop
@@ -207,8 +207,8 @@ DROP CONSTRAINT country_key IF EXISTS;
 -------------+------+---------+----------+-----------------------------+-------
  country_key | key  | Country | code     | present and unique together | nodes
 (1 row)
- name | label | property | unique | entries | fuzzy | on | key | kind | state
-------+-------+----------+--------+---------+-------+----+-----+------+-------
+ name | label | property | unique | entries | fuzzy | on | key | kind | state | origin | uses
+------+-------+----------+--------+---------+-------+----+-----+------+-------+--------+------
 (0 rows)
 ```
 

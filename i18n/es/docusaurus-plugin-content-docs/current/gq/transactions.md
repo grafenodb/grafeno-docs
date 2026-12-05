@@ -98,7 +98,7 @@ MATCH (x:Account) RETURN x.id, x.balance ORDER BY x.id;
 (1 row)
 BEGIN
 1 property set
-error: invalid input: id must be unique among :Account(id): node 01a1cb1f-5051-7755-8266-b45ddfa6328a already has "b"
+error: invalid input: id must be unique among :Account(id): node 01a2477d-a334-7603-881c-fa9e1e4ea09b already has "b"
 ROLLBACK
  x.id | x.balance
 ------+-----------

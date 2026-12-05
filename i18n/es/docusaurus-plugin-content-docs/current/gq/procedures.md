@@ -111,9 +111,9 @@ CALL db.analyze() YIELD kind, name, count, distinct RETURN kind, name, count, di
 ```
 
 ```text result title="Resultado"
- name        | label  | property | unique | entries | fuzzy | on    | key   | kind  | state
--------------+--------+----------+--------+---------+-------+-------+-------+-------+--------
- Person_city | Person | city     | false  | 5       | false | nodes | false | value | online
+ name        | label  | property | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------+--------+----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ Person_city | Person | city     | false  | 5       | false | nodes | false | value | online | manual | 0
 (1 row)
  kind  | name        | count | distinct
 -------+-------------+-------+----------

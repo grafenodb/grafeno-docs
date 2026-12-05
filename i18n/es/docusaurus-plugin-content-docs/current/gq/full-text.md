@@ -59,9 +59,9 @@ CREATE FULLTEXT INDEX notes FOR (n:Note) ON EACH [n.title, n.body]
 ```
 
 ```text result title="Resultado"
- name  | label | property    | unique | entries | fuzzy | on    | key   | kind     | state
--------+-------+-------------+--------+---------+-------+-------+-------+----------+--------
- notes | Note  | title, body | false  | 31      | false | nodes | false | fulltext | online
+ name  | label | property    | unique | entries | fuzzy | on    | key   | kind     | state  | origin | uses
+-------+-------+-------------+--------+---------+-------+-------+-------+----------+--------+--------+------
+ notes | Note  | title, body | false  | 26      | false | nodes | false | fulltext | online | manual | 0
 (1 row)
 ```
 

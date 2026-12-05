@@ -48,7 +48,7 @@ CREATE EVENT SUBSCRIPTION prices ON PROPERTIES FOR :Product KEYS price;
 ```text result title="Resultado"
  name   | on           | labels    | keys    | where | vectors | delivery | created_at                  | created_by
 --------+--------------+-----------+---------+-------+---------+----------+-----------------------------+------------
- prices | [properties] | [Product] | [price] | {}    | false   | stream   | 2026-11-11T14:59:47.864698Z | null
+ prices | [properties] | [Product] | [price] | {}    | false   | stream   | 2026-12-05T18:35:45.123806Z | null
 (1 row)
 ```
 
@@ -117,7 +117,7 @@ CREATE EVENT SUBSCRIPTION lima_people ON NODES FOR :Person WHERE city = 'Lima'
 ```text result title="Resultado"
  name        | on      | labels   | keys | where           | vectors | delivery                          | created_at                  | created_by
 -------------+---------+----------+------+-----------------+---------+-----------------------------------+-----------------------------+------------
- lima_people | [nodes] | [Person] | []   | {"city":"Lima"} | false   | https://example.org/hooks/grafeno | 2026-11-11T14:59:47.878320Z | null
+ lima_people | [nodes] | [Person] | []   | {"city":"Lima"} | false   | https://example.org/hooks/grafeno | 2026-12-05T18:35:45.127856Z | null
 (1 row)
 ```
 
@@ -132,8 +132,8 @@ SHOW EVENT SUBSCRIPTIONS;
 ```text result title="Resultado"
  name        | on           | labels    | keys    | where           | vectors | delivery                          | created_at                  | created_by
 -------------+--------------+-----------+---------+-----------------+---------+-----------------------------------+-----------------------------+------------
- lima_people | [nodes]      | [Person]  | []      | {"city":"Lima"} | false   | https://example.org/hooks/grafeno | 2026-11-11T14:59:47.878320Z | null
- prices      | [properties] | [Product] | [price] | {}              | false   | stream                            | 2026-11-11T14:59:47.864698Z | null
+ lima_people | [nodes]      | [Person]  | []      | {"city":"Lima"} | false   | https://example.org/hooks/grafeno | 2026-12-05T18:35:45.127856Z | null
+ prices      | [properties] | [Product] | [price] | {}              | false   | stream                            | 2026-12-05T18:35:45.123806Z | null
 (2 rows)
 ```
 

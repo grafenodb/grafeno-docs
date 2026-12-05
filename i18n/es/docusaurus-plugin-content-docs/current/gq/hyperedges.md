@@ -59,7 +59,7 @@ CREATE HYPEREDGE :pair [(a), (a)];
 ```
 
 ```text result title="Resultado"
-error: invalid input: node 01a20534-6a3a-74ed-835c-06fcb887d148 takes part twice without a role
+error: invalid input: node 01a2477d-a0be-760e-a3f3-c398b29510af takes part twice without a role
 ```
 
 ## MATCH HYPEREDGE
@@ -278,7 +278,7 @@ MATCH (r:Report) DELETE r;
 ```
 
 ```text result title="Resultado"
-error: conflict: node 01a20534-6a3b-722e-a154-984947d2c249 takes part in hyperedges: delete them first, or take it out of them as it goes (GQ DETACH DELETE; over HTTP ?hyperedges=detach, or cascade to delete them; in Rust, delete_node_with)
+error: conflict: node 01a2477d-a0be-7613-8a4e-a5f6a9f004f7 takes part in hyperedges: delete them first, or take it out of them as it goes (GQ DETACH DELETE; over HTTP ?hyperedges=detach, or cascade to delete them; in Rust, delete_node_with)
 ```
 
 ```text run title="Ejemplo"
@@ -304,9 +304,9 @@ EXPLAIN MATCH HYPEREDGE h:decision WHERE h.status = 'approved' RETURN h;
 ```
 
 ```text result title="Resultado"
- name                      | label    | property | unique | entries | fuzzy | on         | key   | kind  | state
----------------------------+----------+----------+--------+---------+-------+------------+-------+-------+--------
- decision_status_hyperedge | decision | status   | false  | 1       | false | hyperedges | false | value | online
+ name                      | label    | property | unique | entries | fuzzy | on         | key   | kind  | state  | origin | uses
+---------------------------+----------+----------+--------+---------+-------+------------+-------+-------+--------+--------+------
+ decision_status_hyperedge | decision | status   | false  | 1       | false | hyperedges | false | value | online | manual | 0
 (1 row)
  step | operation       | details                                                      | rows | cost
 ------+-----------------+--------------------------------------------------------------+------+------
@@ -345,7 +345,7 @@ MATCH HYPEREDGE h:decision REMOVE h.status;
 ```
 
 ```text result title="Resultado"
-error: invalid input: decision_status_not_null: hyperedge 01a20534-6a41-7444-8fd1-2e45195b1086 has no status
+error: invalid input: decision_status_not_null: hyperedge 01a2477d-a0c0-7703-837d-e7570c9d355e has no status
 ```
 
 ## Contar por fila

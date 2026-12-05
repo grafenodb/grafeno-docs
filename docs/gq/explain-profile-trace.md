@@ -60,9 +60,9 @@ EXPLAIN MATCH (p:Person {name: 'Ana'})-[:knows]->(f) WHERE f.age > 30 RETURN f.n
 ```
 
 ```text result title="Result"
- name        | label  | property | unique | entries | fuzzy | on    | key   | kind  | state
--------------+--------+----------+--------+---------+-------+-------+-------+-------+--------
- Person_name | Person | name     | false  | 5       | false | nodes | false | value | online
+ name        | label  | property | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------+--------+----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ Person_name | Person | name     | false  | 5       | false | nodes | false | value | online | manual | 0
 (1 row)
  step | operation | details                                                      | rows | cost
 ------+-----------+--------------------------------------------------------------+------+------
@@ -89,7 +89,7 @@ PROFILE MATCH (p:Person {name: 'Ana'})-[:knows]->(f) WHERE f.age > 30 RETURN f.n
 
  step | operation | rows | reads | ms   | details
 ------+-----------+------+-------+------+--------------------------------------------------------------
- 1    | MATCH     | 1    | 6     | 0.14 | start at (p:Person {name}) (index Person_name: name = …, ~1…
+ 1    | MATCH     | 1    | 6     | 0.12 | start at (p:Person {name}) (index Person_name: name = …, ~1…
  2    | RETURN    | 1    | 0     | 0.00 | f.name
 (2 rows)
 ```
@@ -110,11 +110,11 @@ TRACE MATCH (p:Person {name: 'Ana'})-[:knows]->(f) WHERE f.age > 30 RETURN f.nam
 
  seq | step | event  | what
 -----+------+--------+--------------------------------
- 0   | 1    | anchor | 6682380f via index Person_name
- 1   | 1    | expand | 6682380f -> 53f2c45b
- 2   | 1    | keep   | 53f2c45b
- 3   | 1    | expand | 6682380f -> 537f06df
- 4   | 1    | keep   | 537f06df
+ 0   | 1    | anchor | aac699a4 via index Person_name
+ 1   | 1    | expand | aac699a4 -> 259c53a9
+ 2   | 1    | keep   | 259c53a9
+ 3   | 1    | expand | aac699a4 -> e163940a
+ 4   | 1    | keep   | e163940a
  5   | 1    | drop   | row: f.age > 30
  6   | 2    | row    | row 0
 (7 rows)

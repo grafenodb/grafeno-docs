@@ -59,7 +59,7 @@ CREATE HYPEREDGE :pair [(a), (a)];
 ```
 
 ```text result title="Result"
-error: invalid input: node 01a20533-0b66-72ae-97d5-9be4f74b3caa takes part twice without a role
+error: invalid input: node 01a2477d-9979-703f-9196-4ad41f2ddcd6 takes part twice without a role
 ```
 
 ## MATCH HYPEREDGE
@@ -278,7 +278,7 @@ MATCH (r:Report) DELETE r;
 ```
 
 ```text result title="Result"
-error: conflict: node 01a20533-0b66-72b3-8bc4-9975fd17c86e takes part in hyperedges: delete them first, or take it out of them as it goes (GQ DETACH DELETE; over HTTP ?hyperedges=detach, or cascade to delete them; in Rust, delete_node_with)
+error: conflict: node 01a2477d-9979-7044-ad74-984145639d20 takes part in hyperedges: delete them first, or take it out of them as it goes (GQ DETACH DELETE; over HTTP ?hyperedges=detach, or cascade to delete them; in Rust, delete_node_with)
 ```
 
 ```text run title="Example"
@@ -304,9 +304,9 @@ EXPLAIN MATCH HYPEREDGE h:decision WHERE h.status = 'approved' RETURN h;
 ```
 
 ```text result title="Result"
- name                      | label    | property | unique | entries | fuzzy | on         | key   | kind  | state
----------------------------+----------+----------+--------+---------+-------+------------+-------+-------+--------
- decision_status_hyperedge | decision | status   | false  | 1       | false | hyperedges | false | value | online
+ name                      | label    | property | unique | entries | fuzzy | on         | key   | kind  | state  | origin | uses
+---------------------------+----------+----------+--------+---------+-------+------------+-------+-------+--------+--------+------
+ decision_status_hyperedge | decision | status   | false  | 1       | false | hyperedges | false | value | online | manual | 0
 (1 row)
  step | operation       | details                                                      | rows | cost
 ------+-----------------+--------------------------------------------------------------+------+------
@@ -345,7 +345,7 @@ MATCH HYPEREDGE h:decision REMOVE h.status;
 ```
 
 ```text result title="Result"
-error: invalid input: decision_status_not_null: hyperedge 01a20533-0b6c-73af-afe6-bc4ae9db7e55 has no status
+error: invalid input: decision_status_not_null: hyperedge 01a2477d-997b-7424-9fc1-0f6ea9f3b640 has no status
 ```
 
 ## Counting per row

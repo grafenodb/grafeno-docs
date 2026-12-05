@@ -87,7 +87,7 @@ RETURN node.title, round(score, 4) AS score;
 --------------------------+--------
  Server will not start    | 0.0325
  Error 1234 at the bakery | 0.0323
- Slow queries             | 0.0161
+ Slow queries             | 0.0308
 (3 rows)
 ```
 
@@ -106,8 +106,8 @@ RETURN node.title, round(score, 3) AS score;
 ```text result title="Resultado"
  node.title               | score
 --------------------------+-------
+ Slow queries             | 0.849
  Server will not start    | 0.7
- Slow queries             | 0.699
  Error 1234 at the bakery | 0.378
 (3 rows)
 ```
@@ -124,8 +124,8 @@ RETURN node.title, round(score, 3) AS score;
  node.title               | score
 --------------------------+-------
  Error 1234 at the bakery | 0.911
+ Slow queries             | 0.549
  Server will not start    | 0.1
- Slow queries             | 0.1
 (3 rows)
 ```
 

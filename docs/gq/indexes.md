@@ -55,9 +55,9 @@ EXPLAIN MATCH (p:Person {id: 1234}) RETURN p.name;
 ```
 
 ```text result title="Result"
- name      | label  | property | unique | entries | fuzzy | on    | key   | kind  | state
------------+--------+----------+--------+---------+-------+-------+-------+-------+--------
- Person_id | Person | id       | false  | 2000    | false | nodes | false | value | online
+ name      | label  | property | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-----------+--------+----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ Person_id | Person | id       | false  | 2000    | false | nodes | false | value | online | manual | 0
 (1 row)
  step | operation | details                                                      | rows | cost
 ------+-----------+--------------------------------------------------------------+------+------
@@ -78,9 +78,9 @@ EXPLAIN MATCH (p:Person) WHERE p.city = 'Lima' AND p.age < 20 RETURN p.name;
 ```
 
 ```text result title="Result"
- name        | label  | property  | unique | entries | fuzzy | on    | key   | kind  | state
--------------+--------+-----------+--------+---------+-------+-------+-------+-------+--------
- by_city_age | Person | city, age | false  | 2000    | false | nodes | false | value | online
+ name        | label  | property  | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------+--------+-----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ by_city_age | Person | city, age | false  | 2000    | false | nodes | false | value | online | manual | 0
 (1 row)
  step | operation | details                                                      | rows | cost
 ------+-----------+--------------------------------------------------------------+------+--------
@@ -99,9 +99,9 @@ EXPLAIN MATCH (p:Person) WHERE p.age >= 70 RETURN count(p);
 ```
 
 ```text result title="Result"
- name       | label  | property | unique | entries | fuzzy | on    | key   | kind  | state
-------------+--------+----------+--------+---------+-------+-------+-------+-------+--------
- Person_age | Person | age      | false  | 2000    | false | nodes | false | value | online
+ name       | label  | property | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+------------+--------+----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ Person_age | Person | age      | false  | 2000    | false | nodes | false | value | online | manual | 0
 (1 row)
  step | operation | details                                                      | rows  | cost
 ------+-----------+--------------------------------------------------------------+-------+--------
@@ -133,9 +133,9 @@ MATCH (a)-[r:rated {stars: 5}]->(b) RETURN a.id, b.id, r.stars;
 
 ```text result title="Result"
 2 edges created
- name        | label | property | unique | entries | fuzzy | on    | key   | kind  | state
--------------+-------+----------+--------+---------+-------+-------+-------+-------+--------
- rated_stars | rated | stars    | false  | 2       | false | edges | false | value | online
+ name        | label | property | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------+-------+----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ rated_stars | rated | stars    | false  | 2       | false | edges | false | value | online | manual | 0
 (1 row)
  a.id | b.id | r.stars
 ------+------+---------
@@ -150,12 +150,12 @@ SHOW INDEXES;
 ```
 
 ```text result title="Result"
- name        | label  | property  | unique | entries | fuzzy | on    | key   | kind  | state
--------------+--------+-----------+--------+---------+-------+-------+-------+-------+--------
- Person_age  | Person | age       | false  | 2000    | false | nodes | false | value | online
- Person_id   | Person | id        | false  | 2000    | false | nodes | false | value | online
- by_city_age | Person | city, age | false  | 2000    | false | nodes | false | value | online
- rated_stars | rated  | stars     | false  | 2       | false | edges | false | value | online
+ name        | label  | property  | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------+--------+-----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ Person_age  | Person | age       | false  | 2000    | false | nodes | false | value | online | manual | 1
+ Person_id   | Person | id        | false  | 2000    | false | nodes | false | value | online | manual | 0
+ by_city_age | Person | city, age | false  | 2000    | false | nodes | false | value | online | manual | 0
+ rated_stars | rated  | stars     | false  | 2       | false | edges | false | value | online | manual | 1
 (4 rows)
 ```
 
@@ -165,12 +165,12 @@ DROP INDEX by_city_age IF EXISTS;
 ```
 
 ```text result title="Result"
- name        | label  | property  | unique | entries | fuzzy | on    | key   | kind  | state
--------------+--------+-----------+--------+---------+-------+-------+-------+-------+--------
- by_city_age | Person | city, age | false  | 0       | false | nodes | false | value | online
+ name        | label  | property  | unique | entries | fuzzy | on    | key   | kind  | state  | origin | uses
+-------------+--------+-----------+--------+---------+-------+-------+-------+-------+--------+--------+------
+ by_city_age | Person | city, age | false  | 0       | false | nodes | false | value | online | manual | 0
 (1 row)
- name | label | property | unique | entries | fuzzy | on | key | kind | state
-------+-------+----------+--------+---------+-------+----+-----+------+-------
+ name | label | property | unique | entries | fuzzy | on | key | kind | state | origin | uses
+------+-------+----------+--------+---------+-------+----+-----+------+-------+--------+------
 (0 rows)
 ```
 
@@ -188,7 +188,7 @@ CREATE (:Person {name: 'person 7'});
 --------------------+--------+--------+----------+------+-------+---------
  Person_name_unique | unique | Person | name     | null | nodes | 2000
 (1 row)
-error: invalid input: name must be unique among :Person(name): node 01a1cb1f-3c86-7376-bf3b-c466c0d98bd4 already has "person 7"
+error: invalid input: name must be unique among :Person(name): node 01a2477d-99c4-771d-81b0-b5382e59b01b already has "person 7"
 ```
 
 :::tip Good to know

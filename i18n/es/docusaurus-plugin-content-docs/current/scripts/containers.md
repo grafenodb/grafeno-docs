@@ -26,7 +26,7 @@ Lo que va después de `serve` se pasa al servidor, y cualquier otro comando corr
 El arranque habitual: ajustes y token creados en el primer arranque, guardados en el volumen:
 
 ```bash
-docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.7.1
+docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.8.0
 docker logs grafeno
 docker exec grafeno grafeno config token --path /data/grafeno.toml
 ```
@@ -35,7 +35,7 @@ Un token propio, sin archivo de ajustes:
 
 ```bash
 docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data \
-  -e GRAFENO_TOKEN="$(openssl rand -hex 16)" ghcr.io/grafenodb/grafeno:0.7.1
+  -e GRAFENO_TOKEN="$(openssl rand -hex 16)" ghcr.io/grafenodb/grafeno:0.8.0
 ```
 
 Ajustes propios, montados de solo lectura:
@@ -43,13 +43,13 @@ Ajustes propios, montados de solo lectura:
 ```bash
 docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data \
   -v "$PWD/grafeno.toml:/etc/grafeno/grafeno.toml:ro" -e GRAFENO_CONFIG=/etc/grafeno/grafeno.toml \
-  ghcr.io/grafenodb/grafeno:0.7.1
+  ghcr.io/grafenodb/grafeno:0.8.0
 ```
 
 Opciones del servidor después de `serve`:
 
 ```bash
-docker run -d -v grafeno-data:/data -e GRAFENO_TOKEN=secret ghcr.io/grafenodb/grafeno:0.7.1 serve --cors-origin https://studio.example.com
+docker run -d -v grafeno-data:/data -e GRAFENO_TOKEN=secret ghcr.io/grafenodb/grafeno:0.8.0 serve --cors-origin https://studio.example.com
 ```
 
 Comandos, en el contenedor en marcha o en uno de un solo uso:
@@ -58,14 +58,14 @@ Comandos, en el contenedor en marcha o en uno de un solo uso:
 docker exec grafeno grafeno shell --config /data/grafeno.toml -n notes -c "MATCH (n) RETURN count(n);"
 docker exec grafeno grafeno config set maintenance.window 01:00-03:00 --path /data/grafeno.toml
 docker exec grafeno grafeno backup --config /data/grafeno.toml /data/backup.redb
-docker run --rm ghcr.io/grafenodb/grafeno:0.7.1 --version
+docker run --rm ghcr.io/grafenodb/grafeno:0.8.0 --version
 ```
 
 El volumen de un contenedor detenido, con la misma imagen (es lo que hace [`storage-upgrade-container.sh`](./storage-upgrade.md#containers-storage-upgrade-containersh)):
 
 ```bash
 docker stop grafeno
-docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.7.1 storage status --config /data/grafeno.toml
+docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.8.0 storage status --config /data/grafeno.toml
 docker start grafeno
 ```
 

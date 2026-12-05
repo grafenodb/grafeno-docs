@@ -25,7 +25,7 @@ docker run -d -p 8080:8080 ghcr.io/grafenodb/grafeno-studio:0.6.0
 
 # El Studio y un motor en una red, una sola dirección para el navegador
 docker network create grafeno
-docker run -d --name grafeno --network grafeno -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.7.1
+docker run -d --name grafeno --network grafeno -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.8.0
 docker run -d --name studio --network grafeno -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.6.0
 docker exec grafeno grafeno config token --path /data/grafeno.toml
 ```

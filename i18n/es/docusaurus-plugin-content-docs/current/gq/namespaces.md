@@ -29,15 +29,15 @@ CREATE NAMESPACE 'team-a' IF NOT EXISTS;
 ```text result title="Resultado"
  name | nodes | edges | created_at                  | description
 ------+-------+-------+-----------------------------+----------------------------
- crm  | 0     | 0     | 2026-11-11T14:59:48.688106Z | customers and their orders
+ crm  | 0     | 0     | 2026-12-05T18:35:45.498516Z | customers and their orders
 (1 row)
  name   | nodes | edges | created_at                  | description
 --------+-------+-------+-----------------------------+-------------
- team-a | 0     | 0     | 2026-11-11T14:59:48.691246Z | null
+ team-a | 0     | 0     | 2026-12-05T18:35:45.499457Z | null
 (1 row)
  name   | nodes | edges | created_at                  | description
 --------+-------+-------+-----------------------------+-------------
- team-a | 0     | 0     | 2026-11-11T14:59:48.691246Z | null
+ team-a | 0     | 0     | 2026-12-05T18:35:45.499457Z | null
 (1 row)
 ```
 
@@ -50,7 +50,7 @@ ALTER NAMESPACE crm SET COMMENT 'customers, orders and invoices';
 ```text result title="Resultado"
  name | nodes | edges | created_at                  | description
 ------+-------+-------+-----------------------------+--------------------------------
- crm  | 0     | 0     | 2026-11-11T14:59:48.688106Z | customers, orders and invoices
+ crm  | 0     | 0     | 2026-12-05T18:35:45.498516Z | customers, orders and invoices
 (1 row)
 ```
 
@@ -65,8 +65,8 @@ SHOW NAMESPACES;
 ```text result title="Resultado"
  name   | nodes | edges | created_at                  | description
 --------+-------+-------+-----------------------------+--------------------------------
- crm    | 0     | 0     | 2026-11-11T14:59:48.688106Z | customers, orders and invoices
- team-a | 0     | 0     | 2026-11-11T14:59:48.691246Z | null
+ crm    | 0     | 0     | 2026-12-05T18:35:45.498516Z | customers, orders and invoices
+ team-a | 0     | 0     | 2026-12-05T18:35:45.499457Z | null
 (2 rows)
 ```
 
