@@ -200,7 +200,7 @@ RETURN node.title, round(score, 3) AS score;
 
 ## Text, vector or both
 
-`db.search` also searches by vector, or by both at once (hybrid search, with rank fusion). See [Hybrid search](../vectors/hybrid-search.md).
+`db.search` also searches by vector, or by both at once (hybrid search, with weighted or rank fusion). See [Hybrid search](../vectors/hybrid-search.md).
 
 :::tip Good to know
 - A full-text index is kept up to date in the same transaction as every write; `SHOW INDEXES` lists it with kind `fulltext`.

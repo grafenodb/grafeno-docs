@@ -200,7 +200,7 @@ RETURN node.title, round(score, 3) AS score;
 
 ## Texto, vector o ambos
 
-`db.search` también busca por vector, o por ambos a la vez (búsqueda híbrida, con fusión de rankings). Ver [Búsqueda híbrida](../vectors/hybrid-search.md).
+`db.search` también busca por vector, o por ambos a la vez (búsqueda híbrida, con fusión con pesos o por ranking). Ver [Búsqueda híbrida](../vectors/hybrid-search.md).
 
 :::tip Bueno saber
 - Un índice de texto completo se mantiene al día en la misma transacción que cada escritura; `SHOW INDEXES` lo lista con tipo `fulltext`.

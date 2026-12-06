@@ -1,6 +1,6 @@
 ---
 title: Búsqueda híbrida
-description: Busca por palabras y por significado a la vez con los modos de db.search, fusión por ranking o fusión con pesos, y elige el lado de texto y el lado vectorial.
+description: Busca por palabras y por significado a la vez con los modos de db.search, fusión con pesos (la de por defecto) o fusión por ranking, y elige el lado de texto y el lado vectorial.
 ---
 
 # Búsqueda híbrida
@@ -14,7 +14,7 @@ CALL db.search(texto, {mode: 'text' | 'vector' | 'hybrid',
                        embedding: [...],           // para vector e hybrid
                        index: 'índice de texto',   // el lado de texto (por defecto: texto del nodo)
                        vector_index: 'nombre',     // el lado vectorial (por defecto: embedding del nodo)
-                       fusion: 'rank' | 'weighted', k: 60, text_weight: 0.5,
+                       fusion: 'weighted' | 'rank', text_weight: 0.5, k: 60,
                        candidates: 50, limit: 10})
 YIELD node, score
 ```
@@ -73,33 +73,31 @@ RETURN node.title, round(score, 3) AS score;
 (3 rows)
 ```
 
-## Ambos: fusión por ranking
+## Ambos: fusión con pesos
 
-`mode: 'hybrid'` toma los mejores `candidates` de cada lista y suma `1 / (k + puesto)` de cada una: una nota alta en ambas listas gana, y una fuerte en cualquiera igual aparece:
+`mode: 'hybrid'` toma los mejores `candidates` de cada lista, escala los puntajes de cada una a 0..1 y los mezcla: `texto × text_weight + vector × (1 − text_weight)`, mitad y mitad salvo que digas otra cosa. Una nota que solo una lista encuentra cuenta en la otra con la mitad de su puntaje escalado, así que una fuerte en cualquiera igual aparece:
 
 ```text run title="Ejemplo"
 CALL db.search('error 1234', {mode: 'hybrid', embedding: [1.0, 0.0, 0.0], limit: 3}) YIELD node, score
-RETURN node.title, round(score, 4) AS score;
+RETURN node.title, round(score, 3) AS score;
 ```
 
 ```text result title="Resultado"
  node.title               | score
---------------------------+--------
- Server will not start    | 0.0325
- Error 1234 at the bakery | 0.0323
- Slow queries             | 0.0308
+--------------------------+-------
+ Slow queries             | 0.749
+ Error 1234 at the bakery | 0.556
+ Server will not start    | 0.5
 (3 rows)
 ```
 
-Gana la nota sobre la base de datos con el código de error: es primera en ambas listas. La nota del horno calza con las palabras pero no con el significado.
+El escalado pone en 0 al candidato más débil de cada lista. Con solo dos notas que calzan con las palabras, la nota de la base de datos es esa más débil: aquí sus palabras no cuentan nada, y la nota sobre consultas lentas, cercana en significado y ausente de la lista de texto, queda primera. Con decenas de candidatos por lista, como en una colección real, los puntajes se reparten y esto pesa mucho menos; con un puñado de notas, la fusión por ranking de más abajo es más estable.
 
-## Ambos: fusión con pesos
-
-`fusion: 'weighted'` escala los puntajes de cada lista a 0..1 y los mezcla: `texto × text_weight + vector × (1 − text_weight)`. Inclinándose por el significado:
+Inclinándose por el significado:
 
 ```text run title="Ejemplo"
-CALL db.search('error 1234', {mode: 'hybrid', embedding: [1.0, 0.0, 0.0], fusion: 'weighted',
-                              text_weight: 0.3, limit: 3}) YIELD node, score
+CALL db.search('error 1234', {mode: 'hybrid', embedding: [1.0, 0.0, 0.0], text_weight: 0.3, limit: 3})
+YIELD node, score
 RETURN node.title, round(score, 3) AS score;
 ```
 
@@ -115,8 +113,8 @@ RETURN node.title, round(score, 3) AS score;
 Inclinándose por las palabras:
 
 ```text run title="Ejemplo"
-CALL db.search('error 1234', {mode: 'hybrid', embedding: [1.0, 0.0, 0.0], fusion: 'weighted',
-                              text_weight: 0.9, limit: 3}) YIELD node, score
+CALL db.search('error 1234', {mode: 'hybrid', embedding: [1.0, 0.0, 0.0], text_weight: 0.9, limit: 3})
+YIELD node, score
 RETURN node.title, round(score, 3) AS score;
 ```
 
@@ -129,12 +127,39 @@ RETURN node.title, round(score, 3) AS score;
 (3 rows)
 ```
 
+## Ambos: fusión por ranking
+
+`fusion: 'rank'` ignora los puntajes y suma `1 / (k + puesto)` de cada lista (`k` 60; dar solo `k` también pide fusión por ranking):
+
+```text run title="Ejemplo"
+CALL db.search('error 1234', {mode: 'hybrid', embedding: [1.0, 0.0, 0.0], fusion: 'rank', limit: 3})
+YIELD node, score
+RETURN node.title, round(score, 4) AS score;
+```
+
+```text result title="Resultado"
+ node.title               | score
+--------------------------+--------
+ Server will not start    | 0.0325
+ Error 1234 at the bakery | 0.0323
+ Slow queries             | 0.0308
+(3 rows)
+```
+
+Aquí gana la nota sobre la base de datos con el código de error: es primera en ambas listas, y a los puestos no les importa que su puntaje de texto sea el menor de dos.
+
 ## Cuál elegir
 
-| Fusión | Sirve cuando |
+La fusión con pesos en 0.5 quedó primera, o empatada con la primera, en todos los corpus medidos: afirmaciones científicas en inglés, pasajes en español y un conjunto de informes técnicos, todos con un modelo de texto multilingüe de 768 dimensiones. La fusión por ranking quedó por debajo en los tres, y solo texto o solo vectores por debajo de ambas.
+
+| Ajuste | Sirve para |
 | --- | --- |
-| `rank` (por defecto) | los dos puntajes no son comparables; robusta, sin ajustes |
-| `weighted` | quieres controlar cuánto cuenta cada lado, y probaste `text_weight` con tus datos |
+| `weighted`, `text_weight` 0.5 (por defecto) | la mayoría de las colecciones; empieza aquí |
+| `text_weight` 0.3 | preguntas dichas con otras palabras que los documentos |
+| `text_weight` 0.7 a 0.9, o `mode: 'text'` | preguntas que nombran códigos, números, siglas o nombres de archivo |
+| `rank` | pocos candidatos, o puntajes que no conviene comparar |
+
+Mide con tus propias preguntas antes de alejarte del valor por defecto.
 
 ## Con índices
 
@@ -145,5 +170,5 @@ CALL db.search('graph memory', {mode: 'hybrid', index: 'notes', vector_index: 'd
 ```
 
 :::tip Recall
-`POST /v1/{ns}/recall` (y la herramienta MCP `recall`) hace esta búsqueda para agentes y agrega lo que el grafo dice de los resultados. Acepta los mismos `mode`, `fusion`, `index` y `vector_index`.
+`POST /v1/{ns}/recall` (y la herramienta MCP `recall`) hace esta búsqueda para agentes y agrega lo que el grafo dice de los resultados. Acepta los mismos `mode`, `fusion`, `text_weight`, `index` y `vector_index`. Por HTTP fusiona por ranking salvo que se pida otra cosa: con puntajes escalados, el grafo subiría a los vecinos del mejor resultado por encima de coincidencias directas más débiles. Las herramientas MCP fusionan por puntaje.
 :::
