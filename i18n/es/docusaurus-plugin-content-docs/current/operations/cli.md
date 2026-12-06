@@ -38,7 +38,7 @@ Los comandos de abajo inspeccionan y reparan los datos. Los comandos con `--db` 
 | `grafeno namespaces --db F` | Listar namespaces y cantidades de nodos y relaciones. |
 | `grafeno stats --db F [-n NS]` | Imprimir estadísticas como JSON. |
 | `grafeno check --db F [-n NS]` | Verificar checksums, registros, índices y contadores. |
-| `grafeno check --db F --recall 100` | También estimar recall@10 de búsqueda vectorial. |
+| `grafeno check --db F --recall 100` | También estimar recall@10 de búsqueda vectorial, con `ef` 64 ([otros valores](../vectors/sizing.md#espacios-grandes)). |
 | `grafeno compact --db F -n NS` | Reconstruir el grafo vectorial de un namespace y el de cada uno de sus índices vectoriales. El servidor también lo hace por su cuenta con un grafo desgastado más allá de `compact_vectors_at`. |
 | `grafeno rebuild --db F -n NS` | Reconstruir índices y contadores desde los registros. |
 | `grafeno extract --db F -n NS` | Enlazar menciones de textos nuevos o modificados. |

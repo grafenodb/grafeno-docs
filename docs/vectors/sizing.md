@@ -101,7 +101,33 @@ Measured on 20 000 vectors of 128 dimensions in 64 clusters:
 | 128 (default) | 1.000 | 0.79 ms | 1.56 ms |
 | 256 | 1.000 | 1.14 ms | 2.09 ms |
 
-recall@10 is the share of the true 10 nearest that a search finds. It stays at 0.99 or more at `ef` 64 as vectors are deleted, inserted back and moved. A search can raise `ef` for itself: `db.searchVector(v, {index: 'docs', ef: 200})`. `grafeno check --recall 100` estimates the recall of your own index.
+recall@10 is the share of the true 10 nearest that a search finds. It stays at 0.99 or more at `ef` 64 as vectors are deleted, inserted back and moved. A search can raise `ef` for itself: `db.searchVector(v, {index: 'docs', ef: 200})`.
+
+### Large spaces
+
+Measured on real text embeddings: about a million chunks of encyclopedia articles, embedded by a 768-dimension multilingual text model, inserted in document order in transactions of 500, with 374 chunks held out as queries; the engine alone on 8 cores. Each cell is recall@10 and the search p50:
+
+| `ef` | 100 000 vectors | 300 000 vectors | 1 000 000 vectors |
+| --- | --- | --- | --- |
+| 64 | 0.948 · 0.6 ms | 0.960 · 0.9 ms | 0.960 · 4.8 ms |
+| 128 (default) | 0.979 · 1.1 ms | 0.979 · 1.4 ms | 0.974 · 7.5 ms |
+| 200 | 0.990 · 1.6 ms | 0.987 · 2.2 ms | 0.984 · 10.7 ms |
+| 300 | 0.994 · 2.4 ms | 0.991 · 3.3 ms | 0.990 · 15.6 ms |
+| 400 | 0.995 · 3.0 ms | 0.992 · 4.5 ms | 0.992 · 19.5 ms |
+| 800 | 0.997 · 5.8 ms | 0.994 · 8.4 ms | 0.996 · 36 ms |
+
+- The default `ef` of 128 finds about 98 of the true 10 nearest in 100 up to a million vectors.
+- For 0.99, use `ef` 200 up to 300 000 vectors and 300 at a million. Past 400, each step costs much more time for little recall.
+- At a million vectors the 8-bit copies (about 840 MB) did not fit the default `vector_search_cache_mb` of 256, so searches read many of them from the file: give it the memory of the [worked example](#a-worked-example).
+
+Recall depends on the data. Text embeddings crowd into far fewer directions than their dimension allows, which is what makes them easy to search; vectors spread evenly over every dimension are much harder. On such vectors of the same dimension, the default `ef` found only 0.82 at 300 000 vectors and 0.55 at a million. Measure your own before choosing:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:7810/v1/docs/vectors/recall?sample=100&ef=200"
+# {"sample":100,"ef":200,"recall":0.988}
+```
+
+It searches for `sample` of the namespace's own vectors (up to 1 000) with that `ef` (up to 1 000), compares with the exact nearest and reads every vector once; it needs read access to every record of the namespace. `grafeno check --recall 100` gives the same estimate at `ef` 64.
 
 ## Wear: removals and compaction
 

@@ -38,7 +38,7 @@ The commands below inspect and repair the data. Commands that use `--db` open th
 | `grafeno namespaces --db F` | List namespaces and their node and edge counts. |
 | `grafeno stats --db F [-n NS]` | Print statistics as JSON. |
 | `grafeno check --db F [-n NS]` | Verify checksums, records, indexes, and counters. |
-| `grafeno check --db F --recall 100` | Also estimate vector-search recall@10. |
+| `grafeno check --db F --recall 100` | Also estimate vector-search recall@10, at `ef` 64 ([other values](../vectors/sizing.md#large-spaces)). |
 | `grafeno compact --db F -n NS` | Rebuild a namespace's vector graph and each of its vector indexes. The server also does it on its own for a graph worn past `compact_vectors_at`. |
 | `grafeno rebuild --db F -n NS` | Rebuild indexes and counters from records. |
 | `grafeno extract --db F -n NS` | Link mentions in new and changed text. |

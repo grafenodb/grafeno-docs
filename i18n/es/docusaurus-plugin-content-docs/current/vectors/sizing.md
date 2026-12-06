@@ -101,7 +101,33 @@ Medido con 20 000 vectores de 128 dimensiones en 64 grupos:
 | 128 (por defecto) | 1,000 | 0,79 ms | 1,56 ms |
 | 256 | 1,000 | 1,14 ms | 2,09 ms |
 
-recall@10 es la parte de los 10 vecinos verdaderamente más cercanos que encuentra una búsqueda. Se mantiene en 0,99 o más con `ef` 64 cuando se borran vectores, se vuelven a insertar y se mueven. Una búsqueda puede subir su propio `ef`: `db.searchVector(v, {index: 'docs', ef: 200})`. `grafeno check --recall 100` estima el recall de tu propio índice.
+recall@10 es la parte de los 10 vecinos verdaderamente más cercanos que encuentra una búsqueda. Se mantiene en 0,99 o más con `ef` 64 cuando se borran vectores, se vuelven a insertar y se mueven. Una búsqueda puede subir su propio `ef`: `db.searchVector(v, {index: 'docs', ef: 200})`.
+
+### Espacios grandes
+
+Medido con embeddings de texto reales: cerca de un millón de fragmentos de artículos de una enciclopedia, vectorizados con un modelo de texto multilingüe de 768 dimensiones, insertados en el orden de los documentos en transacciones de 500, con 374 fragmentos apartados como consultas; el motor solo, en 8 núcleos. Cada celda es el recall@10 y la p50 de la búsqueda:
+
+| `ef` | 100 000 vectores | 300 000 vectores | 1 000 000 vectores |
+| --- | --- | --- | --- |
+| 64 | 0,948 · 0,6 ms | 0,960 · 0,9 ms | 0,960 · 4,8 ms |
+| 128 (por defecto) | 0,979 · 1,1 ms | 0,979 · 1,4 ms | 0,974 · 7,5 ms |
+| 200 | 0,990 · 1,6 ms | 0,987 · 2,2 ms | 0,984 · 10,7 ms |
+| 300 | 0,994 · 2,4 ms | 0,991 · 3,3 ms | 0,990 · 15,6 ms |
+| 400 | 0,995 · 3,0 ms | 0,992 · 4,5 ms | 0,992 · 19,5 ms |
+| 800 | 0,997 · 5,8 ms | 0,994 · 8,4 ms | 0,996 · 36 ms |
+
+- El `ef` por defecto, 128, encuentra unos 98 de cada 100 de los 10 vecinos verdaderos, hasta con un millón de vectores.
+- Para 0,99, usa `ef` 200 hasta 300 000 vectores y 300 con un millón. Por encima de 400, cada paso cuesta mucho más tiempo a cambio de poco recall.
+- Con un millón de vectores, las copias de 8 bits (unos 840 MB) no cabían en el `vector_search_cache_mb` por defecto, 256, y las búsquedas leían muchas del archivo: dale la memoria del [ejemplo completo](#un-ejemplo-completo).
+
+El recall depende de los datos. Los embeddings de texto se agrupan en muchas menos direcciones de las que permite su dimensión, y eso los hace fáciles de buscar; los vectores repartidos por igual en todas las dimensiones son mucho más difíciles. Con vectores así, de la misma dimensión, el `ef` por defecto encontró solo 0,82 con 300 000 vectores y 0,55 con un millón. Mide los tuyos antes de elegir:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:7810/v1/docs/vectors/recall?sample=100&ef=200"
+# {"sample":100,"ef":200,"recall":0.988}
+```
+
+Busca `sample` de los propios vectores del namespace (hasta 1 000) con ese `ef` (hasta 1 000), compara con los vecinos exactos y lee cada vector una vez; necesita permiso de lectura sobre todos los registros del namespace. `grafeno check --recall 100` da la misma estimación con `ef` 64.
 
 ## Desgaste: eliminaciones y compactación
 
