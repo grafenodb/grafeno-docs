@@ -18,7 +18,7 @@ cargo build --release --locked -p grafeno-server
 `packaging/windows/grafeno.iss` es la fuente del instalador. El compilador de instaladores (`iscc`, versión 6) lo convierte en `dist\grafeno-<versión>-windows-x64-setup.exe`:
 
 ```powershell
-iscc /DAppVersion=0.8.0 packaging\windows\grafeno.iss
+iscc /DAppVersion=0.8.1 packaging\windows\grafeno.iss
 ```
 
 | Definición | Significado |
@@ -31,7 +31,7 @@ Empaqueta `target\release\grafeno.exe`, el README y las licencias. Lo que hace e
 Una construcción firmada, como la hace el flujo de publicación:
 
 ```powershell
-iscc /Q /DAppVersion=0.8.0 /DSign "/Ssigntool=signtool sign /f cert.pfx /p <contraseña> /fd sha256 /tr <url del sello de tiempo> /td sha256 `$f" packaging\windows\grafeno.iss
+iscc /Q /DAppVersion=0.8.1 /DSign "/Ssigntool=signtool sign /f cert.pfx /p <contraseña> /fd sha256 /tr <url del sello de tiempo> /td sha256 `$f" packaging\windows\grafeno.iss
 ```
 
 ## El ícono: `make-icon.sh` {#the-icon-make-iconsh}
@@ -59,7 +59,7 @@ Necesita Docker (las herramientas de dibujo corren en un contenedor) y funciona 
 ### `build.ps1`
 
 ```powershell
-powershell -File packaging/windows/msix/build.ps1 [-Version 0.8.0.0] [-Binary <grafeno.exe>] [-Out <carpeta>]
+powershell -File packaging/windows/msix/build.ps1 [-Version 0.8.1.0] [-Binary <grafeno.exe>] [-Out <carpeta>]
 ```
 
 | Parámetro | Predeterminado | Significado |
@@ -78,7 +78,7 @@ powershell -File packaging/windows/msix/build.ps1 -Version 0.7.2.0 -Out dist\msi
 ### `validate.ps1`
 
 ```powershell
-powershell -File packaging/windows/msix/validate.ps1 [-Package <msix>] [-Version 0.8.0.0]
+powershell -File packaging/windows/msix/validate.ps1 [-Package <msix>] [-Version 0.8.1.0]
 ```
 
 Comprueba, imprimiendo `ok` o `FAIL` para cada punto: la identidad (nombre, editor, nombres visibles) es exactamente la de GrafenoDB; la versión es la de la publicación y termina en `.0`; la única capacidad es la de confianza total y no hay servicio; hay una aplicación con el alias `grafeno.exe`; están todas las imágenes que nombra el manifiesto; el paquete tiene solo los archivos que debe (ni ajustes, ni claves, ni certificados); y `grafeno.exe` es un programa x64 que imprime esa versión. Termina con error si falló alguna. Por defecto revisa `dist\msix\GrafenoDB_<versión>_x64.msix`.
@@ -124,7 +124,7 @@ python packaging/windows/winget/make-manifests.py VERSIÓN SETUP.exe URL SALIDA
 
 | Argumento | Significado |
 | --- | --- |
-| `VERSIÓN` | La versión, como `0.8.0` |
+| `VERSIÓN` | La versión, como `0.8.1` |
 | `SETUP.exe` | El instalador construido para ella: su SHA-256 va en el manifiesto |
 | `URL` | Dónde sirve la publicación ese instalador |
 | `SALIDA` | La carpeta donde escribir `manifests/g/GrafenoDB/Grafeno/VERSIÓN/` |
@@ -132,9 +132,9 @@ python packaging/windows/winget/make-manifests.py VERSIÓN SETUP.exe URL SALIDA
 Escribe `GrafenoDB.Grafeno.yaml`, `GrafenoDB.Grafeno.installer.yaml` y `GrafenoDB.Grafeno.locale.en-US.yaml`. Con un número equivocado de argumentos imprime su uso y termina.
 
 ```bash
-python packaging/windows/winget/make-manifests.py 0.8.0 dist/grafeno-0.8.0-windows-x64-setup.exe \
-  https://github.com/grafenodb/grafeno/releases/download/v0.8.0/grafeno-0.8.0-windows-x64-setup.exe dist/winget
-winget validate --manifest dist/winget/manifests/g/GrafenoDB/Grafeno/0.8.0
+python packaging/windows/winget/make-manifests.py 0.8.1 dist/grafeno-0.8.1-windows-x64-setup.exe \
+  https://github.com/grafenodb/grafeno/releases/download/v0.8.1/grafeno-0.8.1-windows-x64-setup.exe dist/winget
+winget validate --manifest dist/winget/manifests/g/GrafenoDB/Grafeno/0.8.1
 ```
 
 ## En los flujos de trabajo

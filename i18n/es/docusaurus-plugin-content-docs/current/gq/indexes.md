@@ -188,7 +188,7 @@ CREATE (:Person {name: 'person 7'});
 --------------------+--------+--------+----------+------+-------+---------
  Person_name_unique | unique | Person | name     | null | nodes | 2000
 (1 row)
-error: invalid input: name must be unique among :Person(name): node 01a2477d-a109-762c-9dbf-b3ea24198cb6 already has "person 7"
+error: invalid input: name must be unique among :Person(name): node 01a24bcc-2b41-71e7-823a-399bcf78ab76 already has "person 7"
 ```
 
 :::tip Bueno saber

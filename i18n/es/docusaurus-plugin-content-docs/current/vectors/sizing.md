@@ -57,12 +57,13 @@ El modelo de embeddings decide la dimensión. Cuando puedes elegir:
 
 ## Memoria
 
-Tres cachés importan, en `[memory]` de la [configuración](../reference/configuration.md):
+Cuatro cachés importan, en `[memory]` de la [configuración](../reference/configuration.md):
 
 | Opción | Por defecto | Para vectores |
 | --- | --- | --- |
 | `cache_mb` | 256 | páginas del archivo; las búsquedas leen de aquí las copias de 8 bits y los enlaces |
-| `vector_cache_mb` | 128 | vectores decodificados al insertar: una caché más grande acelera mucho las cargas masivas |
+| `vector_search_cache_mb` | 256 | copias de 8 bits guardadas en memoria entre transacciones: búsquedas e inserciones recorren el grafo sin leerlas del archivo; 0 no guarda ninguna |
+| `vector_cache_mb` | 32 | vectores exactos decodificados al insertar |
 | `projection_cache_mb` | 256 | grafos para algoritmos; la búsqueda vectorial no la usa |
 
 Una búsqueda toca los enlaces y copias de 8 bits de unos cientos de nodos, no del índice entero. Medido con **1 000 000 de vectores de 128 dimensiones**: una búsqueda tarda unos **5 ms** con **140 MiB** residentes, y cabe en un contenedor de 512 MiB (de 3,5 a 4,2 ms por búsqueda ahí, con las copias de 8 bits).
@@ -75,12 +76,10 @@ Cada inserción busca en el grafo para encontrar sus vecinos, así que las inser
 
 | Vectores | Tiempo de inserción |
 | --- | --- |
-| los primeros 100 000 | 96 s |
-| los últimos 100 000 de un millón | 809 s |
-| 300 000, `vector_cache_mb = 128` | 539 s |
-| 300 000, `vector_cache_mb = 1024` | 284 s |
+| 100 000 de 768 dimensiones, por HTTP en lotes de 500 | 84 s (unos 1 200 por segundo) |
+| lo mismo, el motor solo sin escrituras a disco | 63 s (unos 1 600 por segundo) |
 
-Para una primera carga grande, sube `vector_cache_mb` durante la carga, escribe en transacciones de unos miles de nodos y considera `background: true` en un [índice vectorial](vector-indexes.md#construir-en-segundo-plano) para que las escrituras sigan mientras se llena.
+Los vectores nuevos de una transacción se planifican en varios hilos mientras uno los escribe, así que escribe en transacciones de unos cientos a unos miles de nodos. Un `vector_cache_mb` más grande ya no acelera las cargas: dale esa memoria a `vector_search_cache_mb`, para que todas las copias de 8 bits queden en memoria. Para una primera carga grande, considera `background: true` en un [índice vectorial](vector-indexes.md#construir-en-segundo-plano) para que las escrituras sigan mientras se llena.
 
 ## Recall y velocidad: m y ef
 
@@ -90,7 +89,7 @@ HNSW es aproximado: puede perder algunos de los vecinos verdaderamente más cerc
 | --- | --- | --- | --- |
 | `m` | 16 | mejor recall con datos difíciles | los enlaces crecen con `m` (unos 30 × 16 bytes con 16); inserciones más lentas |
 | `ef_construction` | 100 | un mejor grafo | solo inserciones más lentas |
-| `ef_search` / `ef` | 64 | mejor recall por búsqueda | búsquedas más lentas |
+| `ef_search` / `ef` | 128 | mejor recall por búsqueda | búsquedas más lentas |
 
 Medido con 20 000 vectores de 128 dimensiones en 64 grupos:
 
@@ -98,8 +97,8 @@ Medido con 20 000 vectores de 128 dimensiones en 64 grupos:
 | --- | --- | --- | --- |
 | 16 | 0,956 | 0,32 ms | 0,61 ms |
 | 32 | 0,996 | 0,41 ms | 0,72 ms |
-| 64 (por defecto) | 1,000 | 0,51 ms | 0,98 ms |
-| 128 | 1,000 | 0,79 ms | 1,56 ms |
+| 64 | 1,000 | 0,51 ms | 0,98 ms |
+| 128 (por defecto) | 1,000 | 0,79 ms | 1,56 ms |
 | 256 | 1,000 | 1,14 ms | 2,09 ms |
 
 recall@10 es la parte de los 10 vecinos verdaderamente más cercanos que encuentra una búsqueda. Se mantiene en 0,99 o más con `ef` 64 cuando se borran vectores, se vuelven a insertar y se mueven. Una búsqueda puede subir su propio `ef`: `db.searchVector(v, {index: 'docs', ef: 200})`. `grafeno check --recall 100` estima el recall de tu propio índice.
@@ -131,7 +130,7 @@ Un millón de documentos, embeddings de 768 dimensiones, como `@embedding`:
 | Tablas | 1 000 000 × 4,4 KB ≈ 4,4 GB |
 | Archivo después de cargar | ≈ 2,5 × 4,4 GB ≈ 11 GB |
 | `cache_mb` para búsquedas estables | (768 + 500) × 1 000 000 ≈ 1,3 GB |
-| `vector_cache_mb` durante la carga | 1 024 o más |
+| `vector_search_cache_mb` para guardar todas las copias de 8 bits | (768 + 70) × 1 000 000 ≈ 840 MB |
 | Una búsqueda | unos pocos milisegundos con las páginas calientes en caché |
 
 ## Mide lo tuyo

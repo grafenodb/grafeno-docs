@@ -18,7 +18,7 @@ packaging/docker/test-image.sh <imagen> <versión>
 | Argumento | Significado |
 | --- | --- |
 | `<imagen>` | La imagen a probar, como `grafeno:test` |
-| `<versión>` | La versión que debe imprimir `grafeno --version`, como `0.8.0` |
+| `<versión>` | La versión que debe imprimir `grafeno --version`, como `0.8.1` |
 
 Comprueba, imprimiendo `ok` o `FAIL` para cada punto: el primer arranque crea ajustes y un token de 32 caracteres; el token no está en los registros, y los registros dicen cómo leerlo; una petición sin token recibe 401; se escribe un nodo; la versión; el servidor corre como el usuario 10001; los ajustes no son legibles por otros; un respaldo del servidor en marcha; `grafeno shell` dentro del contenedor; un reinicio conserva el token y los datos; se detiene limpiamente; y, arrancado con `GRAFENO_TOKEN`, ese token funciona y no se escribe archivo de ajustes.
 
@@ -26,8 +26,8 @@ Usa los puertos 17899 y 17900 en 127.0.0.1, necesita Docker, `curl` y `jq`, y qu
 
 ```bash
 docker build -f packaging/linux/Dockerfile --output dist/linux .
-docker buildx build -f packaging/docker/Dockerfile --platform linux/amd64 --build-arg VERSION=0.8.0 --load -t grafeno:test .
-packaging/docker/test-image.sh grafeno:test 0.8.0
+docker buildx build -f packaging/docker/Dockerfile --platform linux/amd64 --build-arg VERSION=0.8.1 --load -t grafeno:test .
+packaging/docker/test-image.sh grafeno:test 0.8.1
 ```
 
 Los flujos Installers, Image y Release lo ejecutan sobre cada imagen que construyen.
@@ -81,7 +81,7 @@ tools/bench-http/check.sh <imagen de carga> <imagen del servidor>
 `check.sh` falla cuando la CPU por petición con 16 usuarios es el doble o más que con 1 usuario, para `namespaces` o `code`. El flujo Installers lo ejecuta sobre la imagen que construye. El Dockerfile construye el motor y la herramienta de carga para una biblioteca de C y un asignador (`--build-arg TARGET=x86_64-unknown-linux-musl` o `x86_64-unknown-linux-gnu`, `--build-arg FEATURES=mimalloc`), para medir la misma carga sobre cada uno, y la misma imagen sirve de imagen de carga. Sus opciones y los hallazgos que lo motivaron están en `tools/bench-http/README.md`.
 
 ```bash
-CASES="return1 code" USERS="1 16 64" tools/bench-http/run.sh grafeno-bench:load grafeno:test ghcr.io/grafenodb/grafeno:0.8.0 > cpu.csv
+CASES="return1 code" USERS="1 16 64" tools/bench-http/run.sh grafeno-bench:load grafeno:test ghcr.io/grafenodb/grafeno:0.8.1 > cpu.csv
 ```
 
 ## Bases de prueba de actualización: `make.py` {#upgrade-fixtures-makepy}

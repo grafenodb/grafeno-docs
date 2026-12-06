@@ -58,7 +58,8 @@ A query past a limit stops with an error naming it; `0` turns a limit off.
 [memory]
 cache_mb = 256              # pages of the database file
 projection_cache_mb = 256   # graphs kept for graph algorithms
-vector_cache_mb = 128       # vectors decoded while inserting embeddings
+vector_cache_mb = 32        # vectors decoded while inserting embeddings
+vector_search_cache_mb = 256  # 8-bit vectors kept for searches and inserts (0: none)
 ```
 
 These caches are most of the memory Grafeno keeps; everything else is per request and bounded by `[query]`. With 10 million edges the engine stays near 300 MiB with the defaults. On a 512 MiB machine, `cache_mb = 128` and `projection_cache_mb = 64`.

@@ -200,7 +200,7 @@ CREATE (:Product {name: 'Broken', embedding: [0.1, 0.2]});
 ```
 
 ```text result title="Result"
-error: invalid input: products holds vectors of dimension 4: node 01a2477d-9e23-7390-9ae7-63de78d7f4cc has 2 values in embedding
+error: invalid input: products holds vectors of dimension 4: node 01a24bcc-1beb-72ea-b5b9-b3d391af1ff6 has 2 values in embedding
 ```
 
 ## Tune the index
@@ -209,7 +209,7 @@ error: invalid input: products holds vectors of dimension 4: node 01a2477d-9e23-
 | --- | --- | --- |
 | `m` | 16 | more links per node: better recall, more memory and slower inserts (2 to 128) |
 | `ef_construction` | 100 | more candidates while inserting: a better graph, slower inserts |
-| `ef_search` | 64 | more candidates while searching: better recall, slower searches; a search can pass its own `ef` |
+| `ef_search` | 128 | more candidates while searching: better recall, slower searches; a search can pass its own `ef`. An index keeps the value it was made with |
 
 ```text run title="Example"
 CALL db.searchVector([1.0, 0.0, 0.0, 0.3], {index: 'products', limit: 2, ef: 200}) YIELD node, score

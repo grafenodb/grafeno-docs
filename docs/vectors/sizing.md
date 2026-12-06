@@ -57,12 +57,13 @@ The embedding model decides the dimension. When you can choose:
 
 ## Memory
 
-Three caches matter, in `[memory]` of the [settings](../reference/configuration.md):
+Four caches matter, in `[memory]` of the [settings](../reference/configuration.md):
 
 | Setting | Default | For vectors |
 | --- | --- | --- |
 | `cache_mb` | 256 | pages of the file; searches read 8-bit copies and links from here |
-| `vector_cache_mb` | 128 | vectors decoded while inserting: a larger cache makes bulk inserts much faster |
+| `vector_search_cache_mb` | 256 | 8-bit copies kept in memory between transactions: searches and inserts walk the graph without reading them from the file; 0 keeps none |
+| `vector_cache_mb` | 32 | exact vectors decoded while inserting |
 | `projection_cache_mb` | 256 | graphs for algorithms; not used by vector search |
 
 A search touches a few hundred nodes' links and 8-bit copies, not the whole index. Measured with **1 000 000 vectors of 128 dimensions**: a search takes about **5 ms** with **140 MiB** resident, and fits in a 512 MiB container (3.5 to 4.2 ms per search there, with the 8-bit copies).
@@ -75,12 +76,10 @@ Each insert searches the graph to find its neighbors, so inserts get slower as t
 
 | Vectors | Insert time |
 | --- | --- |
-| the first 100 000 | 96 s |
-| the last 100 000 of a million | 809 s |
-| 300 000, `vector_cache_mb = 128` | 539 s |
-| 300 000, `vector_cache_mb = 1024` | 284 s |
+| 100 000 of 768 dimensions, over HTTP in batches of 500 | 84 s (about 1 200 per second) |
+| the same, the engine alone without disk writes | 63 s (about 1 600 per second) |
 
-For a large first load, raise `vector_cache_mb` for the load, write in transactions of a few thousand nodes, and consider `background: true` on a [vector index](vector-indexes.md#build-in-the-background) so writes go on while it fills.
+A transaction's new vectors are planned on several threads while one writes them, so write in transactions of a few hundred to a few thousand nodes. A larger `vector_cache_mb` no longer makes loads faster: give the memory to `vector_search_cache_mb` instead, so that every 8-bit copy stays in memory. For a large first load, consider `background: true` on a [vector index](vector-indexes.md#build-in-the-background) so writes go on while it fills.
 
 ## Recall and speed: m and ef
 
@@ -90,7 +89,7 @@ HNSW is approximate: it may miss some of the true nearest vectors. Three setting
 | --- | --- | --- | --- |
 | `m` | 16 | better recall on hard data | links grow with `m` (about 30 × 16 bytes at 16); slower inserts |
 | `ef_construction` | 100 | a better graph | slower inserts only |
-| `ef_search` / `ef` | 64 | better recall per search | slower searches |
+| `ef_search` / `ef` | 128 | better recall per search | slower searches |
 
 Measured on 20 000 vectors of 128 dimensions in 64 clusters:
 
@@ -98,8 +97,8 @@ Measured on 20 000 vectors of 128 dimensions in 64 clusters:
 | --- | --- | --- | --- |
 | 16 | 0.956 | 0.32 ms | 0.61 ms |
 | 32 | 0.996 | 0.41 ms | 0.72 ms |
-| 64 (default) | 1.000 | 0.51 ms | 0.98 ms |
-| 128 | 1.000 | 0.79 ms | 1.56 ms |
+| 64 | 1.000 | 0.51 ms | 0.98 ms |
+| 128 (default) | 1.000 | 0.79 ms | 1.56 ms |
 | 256 | 1.000 | 1.14 ms | 2.09 ms |
 
 recall@10 is the share of the true 10 nearest that a search finds. It stays at 0.99 or more at `ef` 64 as vectors are deleted, inserted back and moved. A search can raise `ef` for itself: `db.searchVector(v, {index: 'docs', ef: 200})`. `grafeno check --recall 100` estimates the recall of your own index.
@@ -131,7 +130,7 @@ One million documents, 768-dimension embeddings, as `@embedding`:
 | Tables | 1 000 000 × 4.4 KB ≈ 4.4 GB |
 | File after loading | ≈ 2.5 × 4.4 GB ≈ 11 GB |
 | `cache_mb` for steady searches | (768 + 500) × 1 000 000 ≈ 1.3 GB |
-| `vector_cache_mb` while loading | 1 024 or more |
+| `vector_search_cache_mb` to keep every 8-bit copy | (768 + 70) × 1 000 000 ≈ 840 MB |
 | A search | a few milliseconds with the hot pages cached |
 
 ## Measure your own

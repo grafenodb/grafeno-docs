@@ -89,8 +89,8 @@ PROFILE MATCH (p:Person {name: 'Ana'})-[:knows]->(f) WHERE f.age > 30 RETURN f.n
 
  step | operation | rows | reads | ms   | details
 ------+-----------+------+-------+------+--------------------------------------------------------------
- 1    | MATCH     | 1    | 6     | 0.07 | start at (p:Person {name}) (index Person_name: name = …, ~1…
- 2    | RETURN    | 1    | 0     | 0.00 | f.name
+ 1    | MATCH     | 1    | 6     | 2.53 | start at (p:Person {name}) (index Person_name: name = …, ~1…
+ 2    | RETURN    | 1    | 0     | 0.01 | f.name
 (2 rows)
 ```
 
@@ -110,11 +110,11 @@ TRACE MATCH (p:Person {name: 'Ana'})-[:knows]->(f) WHERE f.age > 30 RETURN f.nam
 
  seq | step | event  | what
 -----+------+--------+--------------------------------
- 0   | 1    | anchor | 9b3bf0ff via index Person_name
- 1   | 1    | expand | 9b3bf0ff -> 7d45d8d6
- 2   | 1    | keep   | 7d45d8d6
- 3   | 1    | expand | 9b3bf0ff -> 0326ffd7
- 4   | 1    | keep   | 0326ffd7
+ 0   | 1    | anchor | e1c08aeb via index Person_name
+ 1   | 1    | expand | e1c08aeb -> 4f36cada
+ 2   | 1    | keep   | 4f36cada
+ 3   | 1    | expand | e1c08aeb -> 9b2579fe
+ 4   | 1    | keep   | 9b2579fe
  5   | 1    | drop   | row: f.age > 30
  6   | 2    | row    | row 0
 (7 rows)

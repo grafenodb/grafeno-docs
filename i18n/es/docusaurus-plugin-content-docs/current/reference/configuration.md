@@ -58,7 +58,8 @@ Una consulta que pasa un límite se detiene con un error que lo nombra; `0` desa
 [memory]
 cache_mb = 256              # páginas del archivo de la base
 projection_cache_mb = 256   # grafos guardados para algoritmos
-vector_cache_mb = 128       # vectores decodificados al insertar embeddings
+vector_cache_mb = 32        # vectores decodificados al insertar embeddings
+vector_search_cache_mb = 256  # vectores de 8 bits guardados para búsquedas e inserciones (0: ninguno)
 ```
 
 Estas cachés son la mayor parte de la memoria que guarda Grafeno; el resto es por solicitud y está acotado por `[query]`. Con 10 millones de aristas, el motor se mantiene cerca de 300 MiB con los valores por defecto. En una máquina de 512 MiB, `cache_mb = 128` y `projection_cache_mb = 64`.

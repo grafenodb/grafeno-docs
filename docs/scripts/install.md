@@ -32,7 +32,7 @@ Each option also has an environment variable, which is convenient when the scrip
 
 | Option | Variable | Default | Meaning |
 | --- | --- | --- | --- |
-| `--version X.Y.Z` | `GRAFENO_VERSION` | `latest` | A specific release (`0.8.0` or `v0.8.0`) |
+| `--version X.Y.Z` | `GRAFENO_VERSION` | `latest` | A specific release (`0.8.1` or `v0.8.1`) |
 | `--binary` | `GRAFENO_METHOD=binary` | `auto` | The binary, not the package |
 | `--no-repo` | `GRAFENO_REPO=0` | `1` | The release's package file, without adding the repository |
 | `--prefix DIR` | `GRAFENO_PREFIX` | `/usr/local/bin` as root, `~/.local/bin` otherwise | Where the binary goes (implies the binary) |
@@ -69,13 +69,13 @@ A specific version, configured but not started, from the release file rather tha
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/grafenodb/grafeno/main/install.sh \
-  | sudo GRAFENO_VERSION=0.8.0 GRAFENO_REPO=0 sh -s -- --no-start
+  | sudo GRAFENO_VERSION=0.8.1 GRAFENO_REPO=0 sh -s -- --no-start
 ```
 
 When the script is a file, options go after it:
 
 ```bash
-sudo sh install.sh --version 0.8.0 --no-start
+sudo sh install.sh --version 0.8.1 --no-start
 ```
 
 It ends by printing the version installed, where the settings and the data are, and the commands that read the token (`sudo grafeno config token`) and check the installation (`sudo grafeno doctor`). Without systemd (in a container, say) the package still creates the default instance and prints the `grafeno serve` command to start it.
@@ -132,7 +132,7 @@ sudo sh install.sh --binary --prefix /opt/grafeno/bin --service
 The settings always go to `C:\ProgramData\Grafeno\grafeno.toml`, with a new token. An upgrade (a newer setup over an older one) keeps the settings, the data and the service's account, and skips those questions.
 
 ```powershell
-.\grafeno-0.8.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES `
+.\grafeno-0.8.1-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES `
   /DATADIR="D:\GrafenoData" /PORT=7810 /NETWORK=0 /TASKS="service,path"
 grafeno config token
 ```
@@ -140,7 +140,7 @@ grafeno config token
 Without the service, for a program you start yourself:
 
 ```powershell
-.\grafeno-0.8.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /TASKS="path"
+.\grafeno-0.8.1-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /TASKS="path"
 ```
 
 Uninstalling keeps the settings and the data. To remove them too, unattended:

@@ -202,7 +202,7 @@ CALL algo.topologicalOrder({labels: 'Task'}) YIELD node, position RETURN count(*
 ```
 
 ```text result title="Result"
-error: the edges make a cycle, so there is no topological order: 01a2477d-982c-742f-a9ea-a4498b5111ff → 01a2477d-982c-7431-b4f7-18f9ea2885f7 → 01a2477d-982c-7432-919b-90e5c9a2ebdc → 01a2477d-982c-742e-b61e-1da3e10b618a
+error: the edges make a cycle, so there is no topological order: 01a24bcc-127e-7388-8e28-560f52563032 → 01a24bcc-127e-738a-bb5b-59f91bd25fdf → 01a24bcc-127e-738b-8305-d4847c17ae04 → 01a24bcc-127d-71d6-86de-00b9b51cfe55
 ```
 
 **Use it for:** finding circular dependencies, loops of payments, deadlocks.

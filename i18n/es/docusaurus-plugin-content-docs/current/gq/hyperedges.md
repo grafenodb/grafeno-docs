@@ -59,7 +59,7 @@ CREATE HYPEREDGE :pair [(a), (a)];
 ```
 
 ```text result title="Resultado"
-error: invalid input: node 01a2477d-a0be-760e-a3f3-c398b29510af takes part twice without a role
+error: invalid input: node 01a24bcc-29c7-77f7-af01-a6d84244a918 takes part twice without a role
 ```
 
 ## MATCH HYPEREDGE
@@ -278,7 +278,7 @@ MATCH (r:Report) DELETE r;
 ```
 
 ```text result title="Resultado"
-error: conflict: node 01a2477d-a0be-7613-8a4e-a5f6a9f004f7 takes part in hyperedges: delete them first, or take it out of them as it goes (GQ DETACH DELETE; over HTTP ?hyperedges=detach, or cascade to delete them; in Rust, delete_node_with)
+error: conflict: node 01a24bcc-29d2-731d-b004-10e0ec98edc5 takes part in hyperedges: delete them first, or take it out of them as it goes (GQ DETACH DELETE; over HTTP ?hyperedges=detach, or cascade to delete them; in Rust, delete_node_with)
 ```
 
 ```text run title="Ejemplo"
@@ -345,7 +345,7 @@ MATCH HYPEREDGE h:decision REMOVE h.status;
 ```
 
 ```text result title="Resultado"
-error: invalid input: decision_status_not_null: hyperedge 01a2477d-a0c0-7703-837d-e7570c9d355e has no status
+error: invalid input: decision_status_not_null: hyperedge 01a24bcc-29e5-740c-a45b-8c562a6bbb26 has no status
 ```
 
 ## Contar por fila
