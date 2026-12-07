@@ -32,7 +32,7 @@ Cada opción tiene también una variable de entorno, cómoda cuando el script ll
 
 | Opción | Variable | Predeterminado | Significado |
 | --- | --- | --- | --- |
-| `--version X.Y.Z` | `GRAFENO_VERSION` | `latest` | Una versión concreta (`0.8.1` o `v0.8.1`) |
+| `--version X.Y.Z` | `GRAFENO_VERSION` | `latest` | Una versión concreta (`0.9.0` o `v0.9.0`) |
 | `--binary` | `GRAFENO_METHOD=binary` | `auto` | El binario, no el paquete |
 | `--no-repo` | `GRAFENO_REPO=0` | `1` | El archivo del paquete de la versión, sin agregar el repositorio |
 | `--prefix DIR` | `GRAFENO_PREFIX` | `/usr/local/bin` como root, `~/.local/bin` si no | Dónde va el binario (implica el binario) |
@@ -69,13 +69,13 @@ Una versión concreta, configurada pero sin arrancar, del archivo de la versión
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/grafenodb/grafeno/main/install.sh \
-  | sudo GRAFENO_VERSION=0.8.1 GRAFENO_REPO=0 sh -s -- --no-start
+  | sudo GRAFENO_VERSION=0.9.0 GRAFENO_REPO=0 sh -s -- --no-start
 ```
 
 Cuando el script es un archivo, las opciones van después:
 
 ```bash
-sudo sh install.sh --version 0.8.1 --no-start
+sudo sh install.sh --version 0.9.0 --no-start
 ```
 
 Termina imprimiendo la versión instalada, dónde están los ajustes y los datos, y los comandos que leen el token (`sudo grafeno config token`) y revisan la instalación (`sudo grafeno doctor`). Sin systemd (en un contenedor, por ejemplo) el paquete igual crea la instancia predeterminada e imprime el comando `grafeno serve` que la arranca.
@@ -132,7 +132,7 @@ sudo sh install.sh --binary --prefix /opt/grafeno/bin --service
 Los ajustes siempre van a `C:\ProgramData\Grafeno\grafeno.toml`, con un token nuevo. Una actualización (un instalador más nuevo sobre uno anterior) conserva los ajustes, los datos y la cuenta del servicio, y se salta esas preguntas.
 
 ```powershell
-.\grafeno-0.8.1-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES `
+.\grafeno-0.9.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES `
   /DATADIR="D:\GrafenoData" /PORT=7810 /NETWORK=0 /TASKS="service,path"
 grafeno config token
 ```
@@ -140,7 +140,7 @@ grafeno config token
 Sin el servicio, para un programa que arrancas tú:
 
 ```powershell
-.\grafeno-0.8.1-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /TASKS="path"
+.\grafeno-0.9.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /TASKS="path"
 ```
 
 Desinstalar conserva los ajustes y los datos. Para quitarlos también, sin preguntas:
