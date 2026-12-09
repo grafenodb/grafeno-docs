@@ -111,11 +111,11 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Guides',
       items: [
-        'guides/scripts',
         'guides/agent-memory',
-        'guides/access',
-        'guides/http-api',
         'guides/mcp',
+        'guides/http-api',
+        'guides/access',
+        'guides/scripts',
         'guides/agent-skills',
         'guides/agent-teams',
       ],
@@ -124,7 +124,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Operations',
-      items: ['operations/cli', 'operations/instances', 'operations/backups', 'operations/cluster', 'operations/storage'],
+      items: ['operations/instances', 'operations/cli', 'operations/backups', 'operations/storage', 'operations/cluster'],
     },
     // Every script shipped with the engine and the Studio: what it does,
     // its options and variables, what it changes, with examples.

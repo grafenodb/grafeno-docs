@@ -7,7 +7,7 @@
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
     "build": "docusaurus build --out-dir build/docs",
-    "serve": "docusaurus serve",
+    "serve": "docusaurus serve --dir build/docs",
     "clear": "docusaurus clear",
     "typecheck": "tsc"
   },
