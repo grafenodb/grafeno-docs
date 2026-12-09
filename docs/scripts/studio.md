@@ -21,12 +21,12 @@ A trailing `/` is ignored. The start log says where the routes go: `grafeno-stud
 
 ```bash
 # The Studio alone: it asks for the engine's address
-docker run -d -p 8080:8080 ghcr.io/grafenodb/grafeno-studio:0.6.0
+docker run -d -p 8080:8080 ghcr.io/grafenodb/grafeno-studio:0.7.0
 
 # The Studio and an engine on one network, one address for the browser
 docker network create grafeno
-docker run -d --name grafeno --network grafeno -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.9.0
-docker run -d --name studio --network grafeno -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.6.0
+docker run -d --name grafeno --network grafeno -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.10.0
+docker run -d --name studio --network grafeno -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.7.0
 docker exec grafeno grafeno config token --path /data/grafeno.toml
 ```
 
