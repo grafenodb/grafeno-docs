@@ -117,6 +117,7 @@ const sidebars: SidebarsConfig = {
         'guides/http-api',
         'guides/mcp',
         'guides/agent-skills',
+        'guides/agent-teams',
       ],
     },
     {type: 'category', label: 'Clients', items: ['clients/typescript']},

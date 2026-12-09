@@ -92,8 +92,9 @@ With `grafeno-team`, agents of different people given the same request
    The others see `goal.completed` and stop; an agent that joins later is
    told the work is done.
 
-The [collaboration guide](https://github.com/grafenodb/grafeno/blob/main/docs/collaboration.md)
-describes each tool and its answers.
+[Teams of agents](agent-teams.md) explains it in full: setting it up,
+tasks and leases, waiting, files, shared knowledge, watching the team in
+Grafeno Studio and what it costs.
 
 ## Write your own
 

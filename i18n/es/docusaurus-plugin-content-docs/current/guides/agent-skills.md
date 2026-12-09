@@ -93,8 +93,10 @@ misma petición ("créame una app de notas") trabajan como uno solo:
    `goal_end`. Los demás ven `goal.completed` y paran; a un agente que se
    une después se le dice que el trabajo ya está hecho.
 
-La [guía de colaboración](https://github.com/grafenodb/grafeno/blob/main/docs/collaboration.md)
-describe cada herramienta y sus respuestas.
+[Equipos de agentes](agent-teams.md) lo explica completo: la
+configuración, las tareas y los leases, la espera, los archivos, el
+conocimiento compartido, cómo seguir al equipo en Grafeno Studio y lo que
+cuesta.
 
 ## Escribe las tuyas
 
