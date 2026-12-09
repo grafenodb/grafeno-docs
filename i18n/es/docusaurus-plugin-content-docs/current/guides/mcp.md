@@ -101,7 +101,8 @@ El servidor le explica al agente cómo usarlo al conectarse: llamar a `context` 
 | Encontrar y leer | `recall` (palabras, significado y grafo, cada resultado con el porqué), `context` (recuerdos y hechos como texto dentro de un presupuesto de tokens), `get_node`, `query` ([GQ](../gq/index.md) de solo lectura, 200 filas como máximo), `overview` (resúmenes de comunidades para preguntas amplias) |
 | Guardar textos largos | `ingest` (un documento, una conversación o código, cortado en fragmentos) |
 | Retomar el trabajo | `checkpoint` (en qué quedó una tarea), `resume` (su último checkpoint y lo que cambió desde entonces) |
-| Ordenar los recuerdos en lugares | `palace_create`, `palace_create_room`, `palace_anchor` (un recuerdo que ya existe en un lugar de una sala), `palace_map`, `palace_walk` (de un tema a los recuerdos que lo rodean), `palace_enter` (el contexto de una sala y su checkpoint), `palace_route` (relaciones dadas seguidas en orden, hacia un objetivo), `palace_review` (propuestas para ordenarlo mejor), `palace_reflect` (lo que se sabe, y lo que no) |
+| Ordenar los recuerdos en lugares | `palace_create`, `palace_create_room`, `palace_anchor` (un recuerdo que ya existe en un lugar de una sala), `palace_map`, `palace_walk` (de un tema a los recuerdos que lo rodean), `palace_enter` (el contexto de una sala y su checkpoint), `palace_route` (relaciones dadas seguidas en orden, hacia un objetivo), `palace_associate` (las salas con cuyos recuerdos se usaron los de una sala), `palace_review` (propuestas para ordenarlo mejor), `palace_reflect` (lo que se sabe, y lo que no) |
+| Aprender qué va junto | `used_together` (recuerdos que ayudaron en una tarea), `engram_create`, `engrams`, `engram_dissolve`, `engram_reconsolidate`; `recall` y `context` con `engrams`; `checkpoint` con `validated` |
 | Seguir los hechos en el tiempo | `timeline` (cómo cambió un nodo), `contradictions` (hechos que chocaron bajo una restricción), `changes` (lo escrito desde un número de secuencia) |
 | Mantener la memoria en forma | `maintain` (salud, posibles duplicados, recuerdos que se desvanecen, grupos para resumir), `feedback` (útil, obsoleto, incorrecto), `merge`, `undo_merge`, `consolidate`, `find_matches` |
 | Enlazar lo que mencionan los textos | `extract`, `add_mentions`, `review`, `resolve_review` |
@@ -323,7 +324,7 @@ Tres cosas más que hace un recorrido:
 
 Un palacio cambia con el trabajo:
 
-- `palace_review` propone cómo ordenarlo mejor, cada propuesta con su motivo y la llamada que la aplica, y no aplica nada: dividir una sala demasiado llena para un contexto, fusionar dos salas que guardan los mismos recuerdos, mover un recuerdo a la sala donde vive su comunidad, quitar salas y loci vacíos, crear una sala para una comunidad de recuerdos que no tiene ninguna, retractar un hecho registrado dos veces; y señala un recuerdo sin relación con ningún otro de su sala, y una sala cuyos recuerdos no se relacionan entre sí. Lo que depende de comunidades necesita antes `summarize_communities`.
+- `palace_review` propone cómo ordenarlo mejor, cada propuesta con su motivo y la llamada que la aplica, y no aplica nada: dividir una sala demasiado llena para un contexto, fusionar dos salas que guardan los mismos recuerdos, mover un recuerdo a la sala donde vive su comunidad, quitar salas y loci vacíos, crear una sala para una comunidad de recuerdos que no tiene ninguna, retractar un hecho registrado dos veces; y señala un recuerdo sin relación con ningún otro de su sala, y una sala cuyos recuerdos no se relacionan entre sí; y propone una puerta entre dos salas cuyos recuerdos se usan juntos a menudo ([engramas](#recuerdos-usados-juntos-engramas)). Lo que depende de comunidades necesita antes `summarize_communities`.
 - `palace_route` sigue relaciones dadas en orden desde un nodo, hacia un objetivo: `"steps": [{"label": "hit"}, {"label": "depends_on", "repeat": true}, {"label": "maintains", "backward": true}]` va de un incidente al servicio que afectó, todo aquello de lo que depende, y quién mantiene el final de la cadena. `repeat` sigue una relación hasta donde llega, `backward` en contra de su flecha, `to` deja solo las rutas que terminan en un nodo, y `valid_at` sigue solo los hechos vigentes entonces. Las versiones de una decisión son `{"label": "supersedes", "repeat": true}`.
 - `get_node` con `"reconstruct": true` reconstruye en una llamada el contexto de un recuerdo, una decisión, una entidad o una sala: dónde está guardado en cada palacio, los hechos vigentes, su línea de tiempo reciente, sus versiones, qué lo respalda y una reflexión.
 - Un recuerdo anclado en dos palacios es un solo nodo: un cambio hecho una vez, por un agente con permiso de escritura, se ve en ambos.
@@ -345,7 +346,7 @@ Las fuentes de cada elemento están en `sources`, por su id, y `known.by_evidenc
 
 Un tema sin nada guardado responde `"nothing": true`, sin ofrecer un recuerdo sin relación en su lugar. Una pregunta es un recuerdo con la etiqueta `Question`, abierta hasta que un recuerdo se relaciona con ella con `answers`. La reflexión no escribe ni juzga nada: el origen y la certeza son lo que dijeron los agentes.
 
-`palace_enter` reconstruye el contexto de una sala al empezar una sesión: sus recuerdos, los más fuertes primero, y los hechos que los conectan, como texto dentro de un presupuesto de tokens (`budget`, 1.500 por defecto), y el último checkpoint sobre la sala. Ese checkpoint se guarda con la herramienta `checkpoint`, con `about` igual al id de la sala.
+`palace_enter` reconstruye el contexto de una sala al empezar una sesión: sus recuerdos, los más fuertes primero, y los hechos que los conectan, como texto dentro de un presupuesto de tokens (`budget`, 1.500 por defecto), y el último checkpoint sobre la sala. En el mismo presupuesto (el texto del checkpoint cuenta en él) empaqueta lo que rodea a la sala: las decisiones que hay en ella o a una relación o un engrama (`decisions`), las experiencias que contienen sus recuerdos (`experiences`) y los recuerdos de otros sitios usados con ellos (`associated`), 5 de cada uno por defecto, 0 para dejar uno fuera; la respuesta lista cada uno aparte. Ese checkpoint se guarda con la herramienta `checkpoint`, con `about` igual al id de la sala.
 
 ```json
 {"name": "palace_enter", "arguments": {"room": "Storage"}}
@@ -372,6 +373,32 @@ Un tema sin nada guardado responde `"nothing": true`, sin ofrecer un recuerdo si
 ```
 
 Recall, context, los resúmenes de comunidades, `maintain` y la extracción leen recuerdos y dejan fuera palacios, salas y loci: responden lo mismo con un palacio que sin él, y una sala con el nombre de un proyecto no se toma por el proyecto. Para renombrar o describir una sala usa `update`; `forget` borra una, y deja sus loci sin sala.
+
+## Recuerdos usados juntos: engramas
+
+Un **engrama** es un grupo de recuerdos que sirvieron juntos: el runbook, el incidente y la persona que lo arregló. Las relaciones dicen cómo se relacionan dos cosas; un engrama dice que hicieron falta a la vez, estén ancladas donde estén. Un engrama se refuerza cada vez que sus recuerdos se usan juntos y se desvanece sin uso (una vida media de 90 días), y `recall` y `context` con `"engrams": true` traen justo después de cada coincidencia a los demás miembros de sus engramas, cada uno con una señal `engram` que dice qué engrama y con qué fuerza.
+
+Los engramas salen de tres sitios:
+
+- **Declarados**: `engram_create` con los `members` (dos o más) y un `reason`. Los mismos miembros otra vez refuerzan el engrama que ya hay.
+- **Aprendidos**: `used_together` con los recuerdos que ayudaron en una tarea (de dos a ocho). Con el aprendizaje activado (`grafeno mcp --learn-engrams`, o `[engrams] learn` en la configuración), un par usado junto las veces suficientes se convierte en engrama, y un engrama usado otra vez se refuerza. Un miembro que un recall trajo solo por un engrama no lo refuerza hasta que `feedback` dice que fue `useful`, para que un engrama no se alimente a sí mismo.
+- **Experiencia**: `used_together` con una `task`, y después `checkpoint` con `"validated": true` cuando la tarea está terminada y comprobada: los recuerdos más usados en ella (hasta 12) se convierten en un engrama con la tarea como motivo y el checkpoint al lado.
+
+```json
+{"name": "used_together", "arguments": {"ids": ["01a1d2a7-…", "01a1d2a8-…"], "task": "arreglar la importación nocturna"}}
+{"name": "checkpoint", "arguments": {"task": "arreglar la importación nocturna", "summary": "arreglada y comprobada", "validated": true}}
+```
+
+Los engramas siguen lo que se sabe. Cuando un recuerdo más nuevo reemplaza a un miembro (un hecho `supersedes`), ocupa su lugar; cuando `feedback` archiva un miembro como `obsolete`, sale; cuando es `wrong`, sale y la fuerza del engrama se reduce a la mitad; un engrama que se queda con un miembro se borra. `feedback`, `relate` y `remember` lo hacen sobre la marcha; un cambio hecho de otra forma aparece en `maintain`, y `engram_reconsolidate` lo aplica. Un miembro que no se usa con su grupo durante una vida media sale de él la próxima vez que se usa el grupo, y un recuerdo tiene como mucho 12 engramas: aprender uno más borra el más débil.
+
+En un palacio, los engramas nunca mueven ni crean nada; muestran el camino:
+
+- `palace_associate` con una `room`: las demás salas con cuyos recuerdos se usaron los suyos, de la más fuerte a la más débil, con los recuerdos que hacen de puente, si ya hay una puerta entre ellas y los miembros que no están anclados en ningún sitio.
+- `palace_walk` con `"engrams": true` sigue los engramas además de las relaciones, un paso cada uno; el `via` de ese paso lleva la etiqueta `engram`.
+- `palace_review` propone una puerta (`leads_to`) entre dos salas sin ella cuyos recuerdos comparten engramas de fuerza total 1 o más.
+- `palace_enter` empaqueta las experiencias y los recuerdos usados con los de la sala, como se dijo arriba.
+
+`engrams` lista los engramas de un recuerdo (o el resto de los engramas que comparten varios), y `engram_dissolve` borra engramas por id; sus recuerdos se quedan. Por HTTP es lo mismo con `/v1/{ns}/engrams`, `/v1/{ns}/experiences` y `together` y `task` en `/v1/{ns}/touch`, en los motores con la capacidad `engrams`.
 
 ## Los hechos en el tiempo: `contradictions` y `timeline`
 

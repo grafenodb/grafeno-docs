@@ -101,7 +101,8 @@ The server tells the agent how to use it when it connects: call `context` (or `r
 | Find and read | `recall` (words, meaning and the graph, each result with why it matched), `context` (memories and facts as text within a token budget), `get_node`, `query` (read-only [GQ](../gq/index.md), 200 rows at most), `overview` (community summaries for broad questions) |
 | Store long texts | `ingest` (a document, a conversation or code, cut into chunks) |
 | Pick work up again | `checkpoint` (where a task stands), `resume` (its latest checkpoint and what changed since) |
-| Arrange memories into places | `palace_create`, `palace_create_room`, `palace_anchor` (an existing memory at a place in a room), `palace_map`, `palace_walk` (from a topic to the memories around it), `palace_enter` (a room's context and its checkpoint), `palace_route` (given relations followed in order, towards a goal), `palace_review` (proposals to arrange it better), `palace_reflect` (what is known, and what is not) |
+| Arrange memories into places | `palace_create`, `palace_create_room`, `palace_anchor` (an existing memory at a place in a room), `palace_map`, `palace_walk` (from a topic to the memories around it), `palace_enter` (a room's context and its checkpoint), `palace_route` (given relations followed in order, towards a goal), `palace_associate` (the rooms a room's memories were used with), `palace_review` (proposals to arrange it better), `palace_reflect` (what is known, and what is not) |
+| Learn what goes together | `used_together` (memories that helped in one task), `engram_create`, `engrams`, `engram_dissolve`, `engram_reconsolidate`; `recall` and `context` with `engrams`; `checkpoint` with `validated` |
 | Follow facts over time | `timeline` (how a node changed), `contradictions` (facts that clashed under a constraint), `changes` (what was written since a sequence number) |
 | Keep memory in shape | `maintain` (health, likely duplicates, fading memories, groups to summarize), `feedback` (useful, obsolete, wrong), `merge`, `undo_merge`, `consolidate`, `find_matches` |
 | Link what texts mention | `extract`, `add_mentions`, `review`, `resolve_review` |
@@ -323,7 +324,7 @@ Three more things a walk does:
 
 A palace changes as the work does:
 
-- `palace_review` proposes how to arrange it better, each proposal with its reason and the call that carries it out, and applies nothing: split a room too full for one context, merge two rooms that hold the same memories, move a memory to the room where its community lives, remove empty rooms and loci, make a room for a community of memories with none, retract a fact recorded twice; and it points at a memory related to none of the others in its room, and at a room whose memories are not related at all. What depends on communities needs `summarize_communities` first.
+- `palace_review` proposes how to arrange it better, each proposal with its reason and the call that carries it out, and applies nothing: split a room too full for one context, merge two rooms that hold the same memories, move a memory to the room where its community lives, remove empty rooms and loci, make a room for a community of memories with none, retract a fact recorded twice; and it points at a memory related to none of the others in its room, and at a room whose memories are not related at all; and it proposes a door between two rooms whose memories keep being used together ([engrams](#memories-used-together-engrams)). What depends on communities needs `summarize_communities` first.
 - `palace_route` follows given relations in order from a node, towards a goal: `"steps": [{"label": "hit"}, {"label": "depends_on", "repeat": true}, {"label": "maintains", "backward": true}]` goes from an incident to the service it hit, everything that depends on, and who maintains the end of the chain. `repeat` follows a relation as far as it goes, `backward` against its arrow, `to` keeps only the routes that end at a node, and `valid_at` follows only the facts true then. A decision's versions are `{"label": "supersedes", "repeat": true}`.
 - `get_node` with `"reconstruct": true` rebuilds a memory's, a decision's, an entity's or a room's context in one call: where it is kept in every palace, the facts that hold now, its latest timeline, its versions, what supports it, and a reflection.
 - A memory anchored in two palaces is one node: a change made once, by an agent allowed to write, shows in both.
@@ -345,7 +346,7 @@ Each item's sources are under `sources`, by its id, and `known.by_evidence` coun
 
 A topic with nothing stored answers `"nothing": true`, and no unrelated memory in its place. A question is a memory labeled `Question`, open until a memory is related to it with `answers`. The reflection writes nothing and judges nothing: origin and certainty are what agents stated.
 
-`palace_enter` rebuilds a room's context at the start of a session: its memories, the strongest first, and the facts that connect them, as text within a token `budget` (1,500 by default), and the latest checkpoint about the room. Saving that checkpoint is the `checkpoint` tool, with `about` set to the room's id.
+`palace_enter` rebuilds a room's context at the start of a session: its memories, the strongest first, and the facts that connect them, as text within a token `budget` (1,500 by default), and the latest checkpoint about the room. In the same budget (the checkpoint's text counted against it) it packs what surrounds the room: the decisions in it or one relation or engram away (`decisions`), the experiences that hold its memories (`experiences`) and the memories from elsewhere used with them (`associated`), 5 of each by default, 0 to leave one out; the answer lists each apart. Saving that checkpoint is the `checkpoint` tool, with `about` set to the room's id.
 
 ```json
 {"name": "palace_enter", "arguments": {"room": "Storage"}}
@@ -372,6 +373,32 @@ A topic with nothing stored answers `"nothing": true`, and no unrelated memory i
 ```
 
 Recall, context, community summaries, `maintain` and extraction read memories and leave palaces, rooms and loci out: they answer the same with a palace as without one, and a room named after a project is not taken for the project. To rename or describe a room use `update`; `forget` deletes one, and leaves its loci without a room.
+
+## Memories used together: engrams
+
+An **engram** is a group of memories that served together: the runbook, the incident and the person who fixed it. Relations say how two things are related; an engram says they were needed at the same time, wherever they are anchored. An engram strengthens each time its memories are used together and fades without use (a half-life of 90 days), and `recall` and `context` with `"engrams": true` bring a match's fellow members right after it, each with an `engram` signal saying which engram and how strong it was.
+
+Engrams come from three places:
+
+- **Stated**: `engram_create` with the `members` (two or more) and a `reason`. The same members again strengthen the engram there is.
+- **Learned**: `used_together` with the memories that helped in one task (two to eight). With learning on (`grafeno mcp --learn-engrams`, or `[engrams] learn` in the configuration), a pair used together often enough becomes an engram, and an engram used again grows stronger. A member a recall brought only through an engram does not strengthen it until `feedback` says it was `useful`, so an engram does not feed itself.
+- **Experience**: `used_together` with a `task`, and then `checkpoint` with `"validated": true` when the task is finished and checked: the memories used most in it (up to 12) become an engram with the task as its reason and the checkpoint beside it.
+
+```json
+{"name": "used_together", "arguments": {"ids": ["01a1d2a7-…", "01a1d2a8-…"], "task": "fix the nightly import"}}
+{"name": "checkpoint", "arguments": {"task": "fix the nightly import", "summary": "fixed and checked", "validated": true}}
+```
+
+Engrams follow what is known. When a newer memory replaces a member (a `supersedes` fact), it takes the member's place; when `feedback` archives a member as `obsolete` it leaves; when it is `wrong` it leaves and the engram's strength halves; an engram left with one member is deleted. `feedback`, `relate` and `remember` do this as they go; a change made another way shows in `maintain`, and `engram_reconsolidate` applies it. A member unused with its group for a half-life leaves it the next time the group is used, and a memory holds at most 12 engrams: learning one more deletes its weakest.
+
+In a palace, engrams never move or create anything; they show the way:
+
+- `palace_associate` with a `room`: the other rooms its memories were used with, strongest first, with the memories that bridge them, whether a door already joins them, and the members anchored nowhere.
+- `palace_walk` with `"engrams": true` follows engrams as well as relations, one step each; such a step's `via` has the label `engram`.
+- `palace_review` proposes a door (`leads_to`) between two rooms with none whose memories share engrams of total strength 1 or more.
+- `palace_enter` packs the experiences and the memories used with the room's, as above.
+
+`engrams` lists a memory's engrams (or the rest of the engrams some memories share), and `engram_dissolve` deletes engrams by id; their memories stay. Over HTTP the same is `/v1/{ns}/engrams`, `/v1/{ns}/experiences` and `together` and `task` on `/v1/{ns}/touch`, on engines with the `engrams` capability.
 
 ## Facts over time: `contradictions` and `timeline`
 
