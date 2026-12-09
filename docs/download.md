@@ -12,8 +12,8 @@ Grafeno comes as two products, installed apart: **the engine** (the database, wh
 
 | Product | Latest release | What changed |
 | --- | --- | --- |
-| Grafeno engine | 0.10.0 | [Release notes](https://github.com/grafenodb/grafeno/releases/latest) |
-| Grafeno Studio | 0.7.0 | [Release notes](https://github.com/grafenodb/grafeno-studio/releases/latest) |
+| Grafeno engine | 0.10.1 | [Release notes](https://github.com/grafenodb/grafeno/releases/latest) |
+| Grafeno Studio | 0.7.1 | [Release notes](https://github.com/grafenodb/grafeno-studio/releases/latest) |
 
 ## The Grafeno engine
 
@@ -53,7 +53,7 @@ How to install it, step by step: [Install Grafeno → Linux](./get-started/insta
 
 ### Docker
 
-The engine as a container image, for linux/amd64 and linux/arm64, published with every release on the GitHub Container Registry: **`ghcr.io/grafenodb/grafeno`** (tags `latest`, the version such as `0.10.0`, and `0.10`).
+The engine as a container image, for linux/amd64 and linux/arm64, published with every release on the GitHub Container Registry: **`ghcr.io/grafenodb/grafeno`** (tags `latest`, the version such as `0.10.1`, and `0.10`).
 
 ```bash
 docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data ghcr.io/grafenodb/grafeno:latest
@@ -76,7 +76,7 @@ The desktop app, **Grafeno Desktop**. It needs an engine to connect to — the o
 The Studio also comes as a container image, for linux/amd64 and linux/arm64: the web page served on port 8080. With `GRAFENO_URL` it passes the engine's routes to that engine, so the two share an address and the engine needs no `--cors-origin`:
 
 ```bash
-docker run -d --name grafeno-studio -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.7.0
+docker run -d --name grafeno-studio -p 8080:8080 -e GRAFENO_URL=http://grafeno:7810 ghcr.io/grafenodb/grafeno-studio:0.7.1
 ```
 
 How to connect it to your engine: [Grafeno Studio](./get-started/studio.md).

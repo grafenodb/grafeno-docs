@@ -7,6 +7,8 @@ description: Give an agent Grafeno as its long-term memory over the Model Contex
 
 Grafeno gives an agent a long-term memory over MCP, the protocol agents use to call tools. The agent's client (the program the agent runs in) starts `grafeno mcp` and talks with it over standard input and output; logs go to standard error. The agent gets tools to remember, recall, pick work up again and arrange what it knows into palaces.
 
+Having the tools is not enough for an agent to use them: install the [skills for agents](agent-skills.md) too, which tell it when to recall, remember and checkpoint, and how to work with other agents on one request.
+
 ## Set it up
 
 ### 1. Choose where the memory lives

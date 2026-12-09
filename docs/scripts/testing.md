@@ -18,7 +18,7 @@ packaging/docker/test-image.sh <image> <version>
 | Argument | Meaning |
 | --- | --- |
 | `<image>` | The image to test, such as `grafeno:test` |
-| `<version>` | The version `grafeno --version` must print, such as `0.10.0` |
+| `<version>` | The version `grafeno --version` must print, such as `0.10.1` |
 
 It checks, printing `ok` or `FAIL` for each: the first start makes settings and a 32-character token; the token is not in the logs, and the logs say how to read it; a request without the token gets 401; a node is written; the version; the server runs as user 10001; the settings are not readable by others; a backup from the running server; `grafeno shell` inside the container; a restart keeps the token and the data; it stops cleanly; and, started with `GRAFENO_TOKEN`, that token works and no settings file is written.
 
@@ -26,8 +26,8 @@ It uses ports 17899 and 17900 on 127.0.0.1, needs Docker, `curl` and `jq`, and r
 
 ```bash
 docker build -f packaging/linux/Dockerfile --output dist/linux .
-docker buildx build -f packaging/docker/Dockerfile --platform linux/amd64 --build-arg VERSION=0.10.0 --load -t grafeno:test .
-packaging/docker/test-image.sh grafeno:test 0.10.0
+docker buildx build -f packaging/docker/Dockerfile --platform linux/amd64 --build-arg VERSION=0.10.1 --load -t grafeno:test .
+packaging/docker/test-image.sh grafeno:test 0.10.1
 ```
 
 The Installers, Image and Release workflows run it on every image they build.
@@ -81,7 +81,7 @@ tools/bench-http/check.sh <load image> <server image>
 `check.sh` fails when the CPU per request with 16 users is twice or more that with 1 user, for `namespaces` or `code`. The Installers workflow runs it on the image it builds. The Dockerfile builds the engine and the load tool for one C library and allocator (`--build-arg TARGET=x86_64-unknown-linux-musl` or `x86_64-unknown-linux-gnu`, `--build-arg FEATURES=mimalloc`), so the same load can be measured on each, and the same image serves as the load image. Its options and the findings that motivated it are in `tools/bench-http/README.md`.
 
 ```bash
-CASES="return1 code" USERS="1 16 64" tools/bench-http/run.sh grafeno-bench:load grafeno:test ghcr.io/grafenodb/grafeno:0.10.0 > cpu.csv
+CASES="return1 code" USERS="1 16 64" tools/bench-http/run.sh grafeno-bench:load grafeno:test ghcr.io/grafenodb/grafeno:0.10.1 > cpu.csv
 ```
 
 ## Upgrade fixtures: `make.py` {#upgrade-fixtures-makepy}

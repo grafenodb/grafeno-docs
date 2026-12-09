@@ -26,7 +26,7 @@ Anything after `serve` is passed to the server, and any other command runs as `g
 The usual start: settings and token made on the first start, kept in the volume:
 
 ```bash
-docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.10.0
+docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data ghcr.io/grafenodb/grafeno:0.10.1
 docker logs grafeno
 docker exec grafeno grafeno config token --path /data/grafeno.toml
 ```
@@ -35,7 +35,7 @@ A token of your own, without a settings file:
 
 ```bash
 docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data \
-  -e GRAFENO_TOKEN="$(openssl rand -hex 16)" ghcr.io/grafenodb/grafeno:0.10.0
+  -e GRAFENO_TOKEN="$(openssl rand -hex 16)" ghcr.io/grafenodb/grafeno:0.10.1
 ```
 
 Settings of your own, mounted read-only:
@@ -43,13 +43,13 @@ Settings of your own, mounted read-only:
 ```bash
 docker run -d --name grafeno -p 127.0.0.1:7810:7810 -v grafeno-data:/data \
   -v "$PWD/grafeno.toml:/etc/grafeno/grafeno.toml:ro" -e GRAFENO_CONFIG=/etc/grafeno/grafeno.toml \
-  ghcr.io/grafenodb/grafeno:0.10.0
+  ghcr.io/grafenodb/grafeno:0.10.1
 ```
 
 Server options after `serve`:
 
 ```bash
-docker run -d -v grafeno-data:/data -e GRAFENO_TOKEN=secret ghcr.io/grafenodb/grafeno:0.10.0 serve --cors-origin https://studio.example.com
+docker run -d -v grafeno-data:/data -e GRAFENO_TOKEN=secret ghcr.io/grafenodb/grafeno:0.10.1 serve --cors-origin https://studio.example.com
 ```
 
 Commands, in the running container or in a one-off one:
@@ -58,14 +58,14 @@ Commands, in the running container or in a one-off one:
 docker exec grafeno grafeno shell --config /data/grafeno.toml -n notes -c "MATCH (n) RETURN count(n);"
 docker exec grafeno grafeno config set maintenance.window 01:00-03:00 --path /data/grafeno.toml
 docker exec grafeno grafeno backup --config /data/grafeno.toml /data/backup.redb
-docker run --rm ghcr.io/grafenodb/grafeno:0.10.0 --version
+docker run --rm ghcr.io/grafenodb/grafeno:0.10.1 --version
 ```
 
 A stopped container's volume, with the same image (this is what [`storage-upgrade-container.sh`](./storage-upgrade.md#containers-storage-upgrade-containersh) does):
 
 ```bash
 docker stop grafeno
-docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.10.0 storage status --config /data/grafeno.toml
+docker run --rm --volumes-from grafeno ghcr.io/grafenodb/grafeno:0.10.1 storage status --config /data/grafeno.toml
 docker start grafeno
 ```
 

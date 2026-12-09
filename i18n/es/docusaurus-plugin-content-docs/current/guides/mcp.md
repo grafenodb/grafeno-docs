@@ -7,6 +7,8 @@ description: Dale a un agente Grafeno como memoria de largo plazo mediante Model
 
 Grafeno le da a un agente una memoria de largo plazo mediante MCP, el protocolo con el que los agentes llaman herramientas. El cliente del agente (el programa en el que corre el agente) inicia `grafeno mcp` y habla con él por la entrada y la salida estándar; los registros van a la salida de error. El agente recibe herramientas para recordar, buscar, retomar su trabajo y ordenar lo que sabe en palacios.
 
+Tener las herramientas no basta para que el agente las use: instala también las [skills para agentes](agent-skills.md), que le dicen cuándo consultar, recordar y guardar checkpoints, y cómo trabajar con otros agentes sobre una misma petición.
+
 ## Configurarlo
 
 ### 1. Elige dónde vive la memoria
